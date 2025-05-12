@@ -1,0 +1,22 @@
+# Virtual Environments
+venv
+env
+.env
+
+# Cache
+__pycache__
+.mypy_cache
+.ruff_cache
+
+# Tox
+.tox
+tox_reports
+
+# Coverage
+.coverage
+
+# Dump
+*.rdb
+
+# Poetry lock file
+poetry.lock
