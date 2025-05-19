@@ -20,3 +20,7 @@ tox_reports
 
 # Poetry lock file
 poetry.lock
+
+# Ignore Database Files
+*.sqlite3
+*.sqlite
