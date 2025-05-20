@@ -1,0 +1,179 @@
+[project]
+name = "JRSbackend"
+version = "1.0.0"
+description = "A Job Recommendation System that Uses ML to Recommend Jobs based on User Skills"
+authors = [
+    {name = "Muhammad Ahmad",email = "muhammadahmadkon@gmail.com"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+django = "5.1.4"
+djangorestframework = "3.15.2"
+python-dotenv = "1.0.1"
+drf-spectacular = "0.28.0"
+psycopg2 = "2.9.10"
+sentry-sdk = "2.19.2"
+
+[tool.poetry.group.dev.dependencies]
+pre-commit = "4.0.1"
+ruff = "0.8.2"
+black = "24.10.0"
+mypy = "1.13.0"
+lxml = "5.3.0"
+django-stubs = "5.1.1"
+coverage = "7.6.9"
+pytest = "8.3.4"
+pytest-django = "4.9.0"
+pytest-cov = "6.0.0"
+tox = "4.23.2"
+django-cors-headers = "4.6.0"
+djangorestframework-simplejwt = "5.3.1"
+django-redis = "5.4.0"
+factory-boy = "3.3.3"
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+# black section
+# ref: https://black.readthedocs.io/en/stable/index.html
+[tool.black]
+line-length = 100
+target-version = ['py312']
+
+
+# Ruff section
+# ref: https://github.com/charliermarsh/ruff#reference
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [
+    "venv",
+    ".tox",
+    ".env",
+    ".env.example",
+    "migrations/*",
+    "*/migrations/*"
+]
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I"
+]
+
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+# MyPY sections
+# ref: https://mypy.readthedocs.io/en/stable/config_file.html
+[tool.mypy]
+python_version = "3.12"
+html_report = "tox_reports/mypy"
+
+[[tool.mypy.overrides]]
+module = [
+    "django.*",
+    "rest_framework.*",
+    "djangorestframework.*",
+    "lxml.*",
+    "requests.*",
+]
+ignore_missing_imports = true
+
+
+[mypy.plugins.django-stubs]
+django_settings_module = "JRS.settings"
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+warn_untyped_fields = true
+show_error_codes = true
+
+
+# Coverage sections
+# ref: https://coverage.readthedocs.io/en/latest/config.html
+[tool.coverage.run]
+source = ["JRS"]
+branch = true
+omit = [
+    "JRS/asgi.py",
+    "JRS/wsgi.py",
+    "*/apps.py",
+    "tests.py",
+    "test_*.py",
+    "*_tests.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 20
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "NotImplementedError",
+    "logger.",
+    "if TYPE_CHECKING:"
+]
+
+[tool.coverage.html]
+directory = "tox_reports/coverage"
+
+
+# PyTest section
+# ref: https://docs.pytest.org/en/stable/reference.html#ini-options-ref
+# -s dont capture stdout, print out things
+# -rA show detailed summary at the end
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "JRS.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+minversion = 6.0
+addopts = [
+    "-rA",
+    "-s",
+    "--color=yes"
+]
+norecursedirs = [
+    "*settings*",
+    "*urls*",
+    ".tox*",
+    "*docs*",
+]
+
+filterwarnings = [
+    "ignore:int_from_bytes is deprecated",
+    "ignore:invalid escape"
+]
+
+
+# tox section
+# ref: https://tox.wiki/en/latest/config.html#
+[tool.tox]
+legacy_tox_ini = """
+    [tox]
+    minversion = 4.0
+    envlist = py312
+    skipsdist = True
+    skip_missing_interpreters = True
+
+    [testenv]
+    setenv =
+        TOX_RUNNING = True
+        ENVIRONMENT: development
+    passenv = *
+    allowlist_externals = poetry
+    commands =
+        poetry run coverage run -m pytest
+        poetry run coverage report -m
+        poetry run coverage html
+"""
