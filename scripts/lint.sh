@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+set -e
+set -x
+
+FOLDERS="JRS scripts constants"
+
+poetry run black $FOLDERS
+poetry run ruff check $FOLDERS
+poetry run mypy $FOLDERS
