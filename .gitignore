@@ -24,3 +24,6 @@ poetry.lock
 # Ignore Database Files
 *.sqlite3
 *.sqlite
+
+# Raw Data
+/Raw Data
