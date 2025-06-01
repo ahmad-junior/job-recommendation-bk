@@ -72,5 +72,8 @@ See [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md) for guidelines.
 ## Contributing
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for guidelines.
 
+## Dependencies Update Guide
+See [Dependencies Update](docs/dependencies_upgrade.md) for guidelines.
+
 [build-status-image]: https://github.com/ahmad-junior/job-recommendation-bk/actions/workflows/pull_requests_actions.yaml/badge.svg
 [build-status]: https://github.com/ahmad-junior/job-recommendation-bk/actions/workflows/pull_requests_actions.yaml
