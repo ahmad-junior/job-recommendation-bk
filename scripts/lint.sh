@@ -3,7 +3,7 @@
 set -e
 set -x
 
-FOLDERS="JRS scripts constants"
+FOLDERS="JRS scripts constants docs Documents"
 
 poetry run black $FOLDERS
 poetry run ruff check $FOLDERS
