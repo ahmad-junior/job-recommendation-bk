@@ -161,6 +161,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+# Custom Auth
+AUTH_USER_MODEL = "users.User"
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "JRS Backend",
     "DESCRIPTION": "A Job Recommendation System that Uses ML to Recommend Jobs based on User Skills",
