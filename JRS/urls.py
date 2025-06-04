@@ -1,23 +1,61 @@
 """
-URL configuration for JRS project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/4.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+URL configuration for certificate issuer project.
 """
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+
+from constants.environment_choices import EnvironmentChoices
+from JRS.router_urls import router_urlpatterns
+
+
+def trigger_error(request):  # "pragma: no cover"
+    """
+    Raise a deliberate ValueError for testing purposes.
+    This function is intended to trigger a ValueError with a specific message to simulate an error scenario.
+    It is commonly used for testing error handling and logging mechanisms.
+    Args:
+        request: The request object (not used in this function, but included for context).
+    Raises:
+        ValueError: This exception is deliberately raised to test error handling and reporting mechanisms.
+    Notes:
+        This function should only be used in development or testing environments.
+        Ensure that error handling and logging are properly configured to handle and report this exception.
+    """
+    raise ValueError("[SENTRY] -- This is a deliberate error for testing purposes")
+
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path("api/", include(router_urlpatterns)),
+    path("api/job-recommendation-system/admin/", admin.site.urls),
+    path("api-auth/", include("rest_framework.urls")),
+    path("api/users/sentry-debug/", trigger_error),
 ]
+
+# Restrict access to schema according to Environment
+if settings.ENVIRONMENT in [
+    EnvironmentChoices.LOCAL.value,
+    EnvironmentChoices.DEVELOPMENT.value,
+]:  # "pragma: no cover"
+    urlpatterns += [
+        path("api/job-recommendation-system/schema/", SpectacularAPIView.as_view(), name="schema"),
+        path(
+            "api/job-recommendation-system/schema/swagger-ui/",
+            SpectacularSwaggerView.as_view(url_name="schema"),
+            name="swagger-ui",
+        ),
+        path(
+            "api/job-recommendation-system/schema/redoc/",
+            SpectacularRedocView.as_view(url_name="schema"),
+            name="redoc",
+        ),
+    ]
+
+urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

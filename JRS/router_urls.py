@@ -1,0 +1,5 @@
+from users.api.routers import urlpatterns as users_urlpatterns
+
+router_urlpatterns = []
+
+router_urlpatterns += users_urlpatterns

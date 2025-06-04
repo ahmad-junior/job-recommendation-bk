@@ -163,6 +163,8 @@ REST_FRAMEWORK = {
 
 # Custom Auth
 AUTH_USER_MODEL = "users.User"
+MAX_LOGIN_ATTEMPTS = os.environ.get("MAX_LOGIN_ATTEMPTS", 5)
+LOCKOUT_TIME = os.environ.get("LOCKOUT_TIME", 10)
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "JRS Backend",

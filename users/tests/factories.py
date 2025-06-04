@@ -34,4 +34,4 @@ class UserFactory(factory.django.DjangoModelFactory):
     city = Faker("city")
     current_salary = Faker("pydecimal", left_digits=5, right_digits=2, positive=True)
     expected_salary = Faker("pydecimal", left_digits=5, right_digits=2, positive=True)
-    password = factory.PostGenerationMethodCall("set_password", "Valid@1234")
+    password = factory.LazyAttribute(lambda _: "Valid@1234")
