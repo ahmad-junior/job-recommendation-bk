@@ -104,7 +104,7 @@ show_error_codes = true
 # Coverage sections
 # ref: https://coverage.readthedocs.io/en/latest/config.html
 [tool.coverage.run]
-source = ["JRS"]
+source = ["JRS", "common", "constants", "users", "scripts"]
 branch = true
 omit = [
     "JRS/asgi.py",
@@ -117,7 +117,7 @@ omit = [
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 20
+fail_under = 90
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",

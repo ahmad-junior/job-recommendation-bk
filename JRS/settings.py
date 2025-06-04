@@ -178,7 +178,7 @@ if IS_SENTRY_ENABLED:  # "pragma: no cover"
     SENTRY_DSN = os.environ.get("SENTRY_DSN", None)
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        enable_tracing=True,
+        traces_sample_rate=1.0,
     )
 
 # Testing mode

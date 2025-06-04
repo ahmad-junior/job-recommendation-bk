@@ -1,0 +1,24 @@
+# Triggers:
+#  manually through workflow
+#  automatically when a pull request is opened, reopened or updated
+name: Functional Testing Runner
+
+# only one can run at a time on the same sha
+# if new one is launch while another one is running, cancel it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+
+jobs:
+  functional_testing:
+    name: Functional Testing
+    uses: ./.github/workflows/reusable_functional_testing.yaml
