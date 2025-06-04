@@ -54,3 +54,29 @@ class AuthUserRegistrationView(APIView):
         - user: The created user object.
         """
         return serializer.save(request=self.request)
+
+
+class AuthUserLoginView(APIView):
+    """
+    API view for log in user.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = user_serializers.UserLoginSerializer
+
+    def post(self, request) -> Response:
+        """
+        Authenticate and log in user.
+
+        This method authenticates and logs in a user based on username and password.
+
+        Args:
+        - request (Request): The HTTP POST request containing user authentication data.
+
+        Returns:
+        - Response: JSON response indicating the success of user authentication and login.
+        """
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)

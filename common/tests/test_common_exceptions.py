@@ -22,3 +22,11 @@ class TestCustomExceptions:
             assert e.status_code == status.HTTP_409_CONFLICT
             assert e.default_detail == custom_exceptions.UserFoundException.default_detail
             assert e.default_code == "user_found"
+
+    def test_invalid_credentials_exception(self):
+        try:
+            raise custom_exceptions.InvalidCredentialsException()
+        except custom_exceptions.InvalidCredentialsException as e:
+            assert e.status_code == status.HTTP_401_UNAUTHORIZED
+            assert e.default_detail == custom_exceptions.InvalidCredentialsException.default_detail
+            assert e.default_code == "invalid_credentials"

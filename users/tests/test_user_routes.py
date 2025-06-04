@@ -30,10 +30,10 @@ class TestUserRoutes:
         response = client.post(url, {}, format="json")
         assert response.status_code != status.HTTP_404_NOT_FOUND
 
-    # def test_login_route_exists(self, client):
-    #     url = reverse("login")
-    #     response = client.post(url, {}, format="json")
-    #     assert response.status_code != status.HTTP_404_NOT_FOUND
+    def test_login_route_exists(self, client):
+        url = reverse("login")
+        response = client.post(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND
 
     # def test_request_otp_route_exists(self, client):
     #     url = reverse("request-otp")
