@@ -1,0 +1,56 @@
+from rest_framework import permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+import constants.response_messages as response_messages
+import users.models as user_models
+from users.api import serializers as user_serializers
+
+
+class AuthUserRegistrationView(APIView):
+    """
+    API view for registering a new user.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = user_serializers.RegisterSerializer
+
+    def post(self, request) -> Response:
+        """
+        Register a user and return user data without OTP.
+
+        Args:
+        - request (Request): The HTTP POST request containing user registration data.
+
+        Returns:
+        - Response: JSON response with user details.
+        """
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = self.perform_create(serializer)
+
+        return Response(
+            {
+                "message": response_messages.USER_REGISTERED_MESSAGE,
+                "user": {
+                    "id": user.pk,
+                    "email": user.email,
+                    "name": user.name,
+                },
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    def perform_create(self, serializer: user_serializers.RegisterSerializer) -> user_models.User:
+        """
+        Create a new user based on the serializer data.
+
+        Args:
+        - serializer (RegisterSerializer): The serializer instance containing user data.
+
+        Returns:
+        - user: The created user object.
+        """
+        return serializer.save(request=self.request)

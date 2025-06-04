@@ -1,0 +1,24 @@
+import pytest
+from rest_framework import status
+
+import common.exceptions as custom_exceptions
+
+
+@pytest.mark.django_db
+class TestCustomExceptions:
+
+    def test_server_exception(self):
+        try:
+            raise custom_exceptions.ServerException()
+        except custom_exceptions.ServerException as e:
+            assert e.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+            assert e.default_detail == custom_exceptions.ServerException.default_detail
+            assert e.default_code == "server_error"
+
+    def test_user_found_exception(self):
+        try:
+            raise custom_exceptions.UserFoundException()
+        except custom_exceptions.UserFoundException as e:
+            assert e.status_code == status.HTTP_409_CONFLICT
+            assert e.default_detail == custom_exceptions.UserFoundException.default_detail
+            assert e.default_code == "user_found"
