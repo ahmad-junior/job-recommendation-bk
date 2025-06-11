@@ -1,9 +1,11 @@
 from contextlib import ExitStack
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 from django.forms.models import model_to_dict
-from rest_framework.exceptions import PermissionDenied
+from django.utils import timezone
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 
 import common.exceptions as custom_exceptions
 import constants.response_messages as response_messages
@@ -57,7 +59,13 @@ class TestUserSerializers:
         with ExitStack() as stack:
             stack.enter_context(patch("users.api.persistence.UserPersistence.get_user_by_email"))
             stack.enter_context(
-                patch("users.api.persistence.UserPersistence.is_locked", return_value=False)
+                patch("users.api.persistence.UserPersistence.check_lockout", return_value=None)
+            )
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.generate_tokens",
+                    return_value={"access": "access_token", "refresh": "refresh_token"},
+                )
             )
 
             serializer = user_serializers.UserLoginSerializer(
@@ -67,49 +75,135 @@ class TestUserSerializers:
                 }
             )
             assert serializer.is_valid(), serializer.errors
+            assert serializer.validated_data["access"] == "access_token"
+            assert serializer.validated_data["refresh"] == "refresh_token"
 
-    def test_raise_if_invalid_user_none(self):
-        serializer = user_serializers.UserLoginSerializer()
-        with pytest.raises(custom_exceptions.InvalidCredentialsException):
-            serializer._raise_if_invalid(None, self.wrong_password)
+    def test_login_serializer_unverified_user(self):
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.not_verified_user,
+            ),
+            patch("users.api.persistence.UserPersistence.check_lockout", return_value=None),
+        ):
 
-    def test_raise_if_invalid_wrong_password(self):
-        serializer = user_serializers.UserLoginSerializer()
-        user = self.not_verified_user
-        with patch.object(user, "check_password", return_value=False):
-            with patch(
-                "users.api.persistence.UserPersistence.increment_failed_login_attempt"
-            ) as mock_inc:
-                with pytest.raises(custom_exceptions.InvalidCredentialsException):
-                    serializer._raise_if_invalid(user, "wrong_password")
-                mock_inc.assert_called_once_with(user)
+            serializer = user_serializers.UserLoginSerializer(
+                data={
+                    "email": self.not_verified_user.email,
+                    "password": self.not_verified_user.password,
+                }
+            )
 
-    def test_raise_if_invalid_unverified_user(self):
-        serializer = user_serializers.UserLoginSerializer()
-        user = self.not_verified_user
-        with patch.object(user, "check_password", return_value=True):
             with pytest.raises(PermissionDenied) as exc:
-                serializer._raise_if_invalid(user, "correct_password")
+                serializer.is_valid(raise_exception=True)
+
             assert str(exc.value.detail) == response_messages.UNVERIFIED_USER_MESSAGE
 
-    def test_raise_if_invalid_locked_user(self):
-        serializer = user_serializers.UserLoginSerializer()
-        user = self.not_verified_user
-        user.is_verified = True
+    def test_login_serializer_invalid_password_under_limit(self):
+        """
+        Should raise AuthenticationFailed when login attempts are below threshold.
+        """
+        self.not_verified_user.login_attempts = 1
+        self.not_verified_user.is_verified = True
+        self.not_verified_user.save()
+
         with (
-            patch.object(user, "check_password", return_value=True),
-            patch("users.api.persistence.UserPersistence.is_locked", return_value=True),
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.not_verified_user,
+            ),
+            patch(
+                "users.api.persistence.UserPersistence.handle_failed_login_attempt",
+                side_effect=AuthenticationFailed(response_messages.INVALID_CREDENTIALS_MESSAGE),
+            ),
         ):
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={"email": self.not_verified_user.email, "password": "wrongpassword"}
+            )
+
+            with pytest.raises(AuthenticationFailed) as exc_info:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc_info.value.detail) == response_messages.INVALID_CREDENTIALS_MESSAGE
+
+    def test_login_serializer_account_locked(self):
+        """
+        Should raise PermissionDenied when login attempts exceed threshold.
+        """
+        self.not_verified_user.login_attempts = 5
+        self.not_verified_user.is_verified = True
+        self.not_verified_user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.not_verified_user,
+            ),
+            patch(
+                "users.api.persistence.UserPersistence.handle_failed_login_attempt",
+                side_effect=PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE),
+            ),
+        ):
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={"email": self.not_verified_user.email, "password": "wrongpassword"}
+            )
+
+            with pytest.raises(PermissionDenied) as exc_info:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc_info.value.detail) == response_messages.ACCOUNT_LOCKED_MESSAGE
+
+    def test_login_serializer_max_wrong_attempts(self):
+        self.not_verified_user.login_attempts = 5
+        self.not_verified_user.is_verified = True
+        self.not_verified_user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.not_verified_user,
+            ),
+            patch(
+                "users.api.persistence.UserPersistence.check_lockout",
+                side_effect=PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE),
+            ),
+        ):
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={"email": self.not_verified_user.email, "password": "wrongpassword"}
+            )
+
             with pytest.raises(PermissionDenied) as exc:
-                serializer._raise_if_invalid(user, "correct_password")
+                serializer.is_valid(raise_exception=True)
+
             assert str(exc.value.detail) == response_messages.ACCOUNT_LOCKED_MESSAGE
 
-    def test_raise_if_invalid_success(self):
-        serializer = user_serializers.UserLoginSerializer()
-        user = self.not_verified_user
-        user.is_verified = True
+    def test_login_serializer_lockout(self):
+        self.not_verified_user.lockout_until = timezone.now() + timedelta(minutes=5)
+        self.not_verified_user.is_verified = True
+        self.not_verified_user.save()
+
         with (
-            patch.object(user, "check_password", return_value=True),
-            patch("users.api.persistence.UserPersistence.is_locked", return_value=False),
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.not_verified_user,
+            ),
+            patch(
+                "users.api.persistence.UserPersistence.check_lockout",
+                side_effect=PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE),
+            ),
         ):
-            serializer._raise_if_invalid(user, "correct_password")
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={
+                    "email": self.not_verified_user.email,
+                    "password": self.not_verified_user.password,
+                }
+            )
+
+            with pytest.raises(PermissionDenied) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.ACCOUNT_LOCKED_MESSAGE

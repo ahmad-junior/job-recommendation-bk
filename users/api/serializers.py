@@ -1,9 +1,8 @@
-from typing import Any, Dict, Optional, cast
+from typing import Any, Dict, cast
 
 from django.core.validators import RegexValidator
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
-from rest_framework_simplejwt.tokens import RefreshToken
 
 import common.exceptions as custom_exceptions
 import constants.choices as custom_choices
@@ -56,37 +55,37 @@ class UserLoginSerializer(serializers.Serializer):
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         """
         Validate user credentials and handle login attempts and lockout.
+
+        Args:
+        - attrs (dict): The attributes to validate.
+
+        Returns:
+        - dict: The validated data with tokens.
         """
         email = cast(str, attrs.get("email"))
         password = cast(str, attrs.get("password"))
 
-        user = user_persistence.UserPersistence.get_user_by_email(email)
-        self._raise_if_invalid(user, password)
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
 
-        refresh = RefreshToken.for_user(user)
-        return {
-            "id": user.pk,
-            "name": user.name,
-            "access": str(refresh.access_token),  # type: ignore[attr-defined]
-            "refresh": str(refresh),
-        }
+        if not user.is_verified:
+            raise PermissionDenied(response_messages.UNVERIFIED_USER_MESSAGE)
 
-    def _raise_if_invalid(self, user: Optional[user_models.User], password: str) -> None:
-        """
-        Raise appropriate exceptions for invalid login cases.
-        """
-        if not user or not user.check_password(password):
-            if user:
-                user_persistence.UserPersistence.increment_failed_login_attempt(user)
-            raise custom_exceptions.InvalidCredentialsException()
+        user_persistence.UserPersistence.check_lockout(user)
 
-        checks = {
-            not user.is_verified: PermissionDenied(response_messages.UNVERIFIED_USER_MESSAGE),
-            user_persistence.UserPersistence.is_locked(user): PermissionDenied(
-                response_messages.ACCOUNT_LOCKED_MESSAGE
-            ),
-        }
+        if not user.check_password(password):
+            user_persistence.UserPersistence.handle_failed_login_attempt(user)
 
-        for condition, error in checks.items():
-            if condition:
-                raise error
+        user_persistence.UserPersistence.update_user_login_time(user=user)
+
+        return user_persistence.UserPersistence.generate_tokens(user)
+
+
+class TokenResponseSerializer(serializers.Serializer):
+    """
+    Serializer for the TokenResponse class to return the token data as JSON.
+    """
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    access = serializers.CharField()
+    refresh = serializers.CharField()
