@@ -1,8 +1,15 @@
+from datetime import timedelta
 from typing import Any, Dict
 
 from django.utils import timezone
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework_simplejwt.tokens import RefreshToken
 
+import constants.response_messages as response_messages
+import constants.types as custom_types
+import users.api.serializers as user_serializers
 import users.models as user_models
+from JRS import settings
 
 
 class UserPersistence:
@@ -32,7 +39,7 @@ class UserPersistence:
             email (str): The user's email.
 
         Returns:
-            User: The user object.
+            User: The user object, or None if not found.
         """
 
         try:
@@ -73,17 +80,52 @@ class UserPersistence:
         user.save()
 
     @staticmethod
-    def increment_failed_login_attempt(user: user_models.User) -> None:
+    def handle_failed_login_attempt(user: user_models.User) -> None:
         """
-        Increment failed login attempts.
+        Increment failed login attempts and lock the account if necessary.
         """
-
         user.login_attempts += 1
+        max_attempts: int = int(settings.MAX_LOGIN_ATTEMPTS)
+        lockout_time: int = int(settings.LOCKOUT_TIME)
+        if user.login_attempts >= max_attempts:
+            user.lockout_until = timezone.now() + timedelta(minutes=lockout_time)
+            user.save()
+            raise PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE)
         user.save()
+        raise AuthenticationFailed(response_messages.INVALID_CREDENTIALS_MESSAGE)
 
     @staticmethod
-    def is_locked(user: user_models.User) -> bool:
+    def check_lockout(user: user_models.User) -> None:
         """
-        Check if the user's account is currently locked out.
+        Check if the user's account is locked. If lockout time has passed,
+        reset lockout fields. Otherwise, raise an exception.
         """
-        return bool(user.lockout_until and timezone.now() < user.lockout_until)
+        lockout_until = user.lockout_until
+
+        if not lockout_until:
+            return
+
+        if timezone.now() >= lockout_until:
+            user.lockout_until = None
+            user.login_attempts = 0
+            user.save()
+        else:
+            raise PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE)
+
+    @staticmethod
+    def generate_tokens(user: user_models.User) -> Dict[str, Any]:
+        """
+        Generate JWT tokens for a user.
+        """
+        refresh_ins = RefreshToken.for_user(user)
+        access_token = str(refresh_ins.access_token)  # type: ignore[attr-defined]
+
+        token_response_ins = custom_types.TokenResponse(
+            id=user.pk,
+            name=user.name,
+            access=access_token,
+            refresh=str(refresh_ins),
+        )
+        serializer = user_serializers.TokenResponseSerializer(token_response_ins)
+
+        return serializer.data

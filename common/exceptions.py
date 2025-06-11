@@ -23,10 +23,24 @@ class UserFoundException(APIException):
     Exception raised when a user is already found based on the provided email.
 
     :param status_code: 409
-    :param default_detail: constants.USER_NOT_FOUND_MESSAGE
+    :param default_detail: response_messages.USER_EXISTS_MESSAGE
     :param default_code: 'user_found'
     """
 
     status_code = status.HTTP_409_CONFLICT
     default_detail = response_messages.USER_EXISTS_MESSAGE
     default_code = "user_found"
+
+
+class InvalidCredentialsException(APIException):
+    """
+    Exception raised when the provided credentials are invalid.
+
+    :param status_code: 401
+    :param default_detail: response_messages.INVALID_CREDENTIALS_MESSAGE
+    :param default_code: 'invalid_credentials'
+    """
+
+    status_code = status.HTTP_401_UNAUTHORIZED
+    default_detail = response_messages.INVALID_CREDENTIALS_MESSAGE
+    default_code = "invalid_credentials"

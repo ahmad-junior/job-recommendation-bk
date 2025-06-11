@@ -1,11 +1,15 @@
+from typing import Any, Dict, cast
+
 from django.core.validators import RegexValidator
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 import common.exceptions as custom_exceptions
 import constants.choices as custom_choices
 import constants.regex as custom_regex
-import constants.response_messages as constants
+import constants.response_messages as response_messages
 import users.api.persistence as user_persistence
+import users.models as user_models
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -22,7 +26,7 @@ class RegisterSerializer(serializers.Serializer):
         validators=[
             RegexValidator(
                 regex=custom_regex.PASSWORD_REGEX,
-                message=constants.PASSWORD_ERROR_MESSAGE,
+                message=response_messages.PASSWORD_ERROR_MESSAGE,
             )
         ],
     )
@@ -38,3 +42,50 @@ class RegisterSerializer(serializers.Serializer):
     def create(self, validated_data):
         """Create a new user using the persistence layer."""
         return user_persistence.UserPersistence.create_user(validated_data)
+
+
+class UserLoginSerializer(serializers.Serializer):
+    """
+    Serializer for user login and token generation.
+    """
+
+    email = serializers.EmailField(required=True)
+    password = serializers.CharField(required=True)
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Validate user credentials and handle login attempts and lockout.
+
+        Args:
+        - attrs (dict): The attributes to validate.
+
+        Returns:
+        - dict: The validated data with tokens.
+        """
+        email = cast(str, attrs.get("email"))
+        password = cast(str, attrs.get("password"))
+
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+
+        if not user.is_verified:
+            raise PermissionDenied(response_messages.UNVERIFIED_USER_MESSAGE)
+
+        user_persistence.UserPersistence.check_lockout(user)
+
+        if not user.check_password(password):
+            user_persistence.UserPersistence.handle_failed_login_attempt(user)
+
+        user_persistence.UserPersistence.update_user_login_time(user=user)
+
+        return user_persistence.UserPersistence.generate_tokens(user)
+
+
+class TokenResponseSerializer(serializers.Serializer):
+    """
+    Serializer for the TokenResponse class to return the token data as JSON.
+    """
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    access = serializers.CharField()
+    refresh = serializers.CharField()
