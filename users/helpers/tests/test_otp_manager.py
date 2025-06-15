@@ -85,12 +85,8 @@ class TestOTPManager:
 
     def test_send_otp_calls_email_alerts(self):
         otp = 123456
-        template = response_messages.OTP_TEMPLATE
-        subject = response_messages.OTP_SUBJECT
 
         with patch("users.helpers.email_alerts.send_otp_email") as mock_send_email:
-            self.otp_manager.send_otp(otp=otp, user=self.user, template=template, subject=subject)
+            self.otp_manager.send_otp(otp=otp, user=self.user)
 
-            mock_send_email.assert_called_once_with(
-                user=self.user, otp=str(otp), template=template, subject=subject
-            )
+            mock_send_email.assert_called_once_with(user=self.user, otp=str(otp))
