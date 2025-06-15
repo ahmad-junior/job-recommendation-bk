@@ -24,14 +24,14 @@ urlpatterns = [
     path("user/auth/register/", user_viewsets.AuthUserRegistrationView.as_view(), name="register"),
     path("user/auth/login/", user_viewsets.AuthUserLoginView.as_view(), name="login"),
     path("user/auth/request-otp/", user_viewsets.RequestOTPView.as_view(), name="request-otp"),
+    path(
+        "user/auth/verify-email/",
+        user_viewsets.VerifyEmailView.as_view(),
+        name="verify-email",
+    ),
     # path(
     #     "user/auth/forget-password/",
     #     user_viewsets.ForgetPasswordView.as_view(),
     #     name="forget-password",
-    # ),
-    # path(
-    #     "user/auth/verify-email/",
-    #     user_viewsets.VerifyEmailView.as_view(),
-    #     name="verify-email",
     # ),
 ]

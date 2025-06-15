@@ -133,6 +133,44 @@ class RequestOTPSerializer(serializers.Serializer):
         return response_messages.OTP_SENT_MESSAGE
 
 
+class VerifyEmailSerializer(serializers.Serializer):
+    """
+    Serializer for the user to verify it's email.
+    """
+
+    email = serializers.EmailField(required=True)
+    otp = serializers.CharField(required=True)
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        """Ensure user exists and validate OTP."""
+        email = cast(str, attrs.get("email"))
+        otp = cast(str, attrs.get("otp"))
+
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+
+        if not user:
+            raise custom_exceptions.UserNotFoundException()
+
+        otp_manager_ins = otp_manager.OTPManager()
+        check_otp = otp_manager_ins.verify_otp(user_identifier=email, otp=int(otp))
+
+        if not check_otp:
+            raise custom_exceptions.InvalidOTPException()
+
+        if user.is_verified:
+            raise PermissionDenied(response_messages.ALREADY_VERIFIED_USER_MESSAGE)
+
+        return attrs
+
+    def save(self) -> None:
+        """Update the user's password if OTP is correct."""
+        email = self.validated_data["email"]
+
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+        user.is_verified = True
+        user.save()
+
+
 class TokenResponseSerializer(serializers.Serializer):
     """
     Serializer for the TokenResponse class to return the token data as JSON.
