@@ -17,6 +17,7 @@ from pathlib import Path
 import sentry_sdk
 from dotenv import load_dotenv
 
+import JRS.cache_config as cache_config
 from constants.environment_choices import EnvironmentChoices
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -104,6 +105,12 @@ DATABASES = {
         },
     },
 }
+
+# CACHES config
+cache_config_ins = cache_config.CacheConfig(redis_user=os.environ.get("REDIS_USER"))
+CACHES = cache_config_ins.get_cache_config()
+
+CACHE_TTL = int(os.environ.get("CACHE_TTL", 3600))
 
 
 # Password validation
