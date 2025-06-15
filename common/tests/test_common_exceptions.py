@@ -54,3 +54,11 @@ class TestCustomExceptions:
             assert e.status_code == status.HTTP_400_BAD_REQUEST
             assert e.default_detail == custom_exceptions.InvalidOTPException.default_detail
             assert e.default_code == "invalid_otp"
+
+    def test_same_password_exception(self):
+        try:
+            raise custom_exceptions.SamePasswordException()
+        except custom_exceptions.SamePasswordException as e:
+            assert e.status_code == status.HTTP_400_BAD_REQUEST
+            assert e.default_detail == custom_exceptions.SamePasswordException.default_detail
+            assert e.default_code == "same_password"

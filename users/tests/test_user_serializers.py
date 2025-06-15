@@ -364,3 +364,74 @@ class TestUserSerializers:
                 serializer.is_valid(raise_exception=True)
 
             assert str(exc.value.detail) == response_messages.ALREADY_VERIFIED_USER_MESSAGE
+
+    def test_forget_password_valid_user(self):
+        self.user.is_verified = True
+        self.user.set_password(self.default_password)
+        self.user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+
+            serializer = user_serializers.ForgetPasswordSerializer(
+                data={"email": self.user.email, "otp": 123456, "password": "New@1234"}
+            )
+            assert serializer.is_valid(), serializer.errors
+            assert serializer.save() is None
+
+    def test_forget_password_valid_user_invalid_otp(self):
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=False),
+        ):
+
+            serializer = user_serializers.ForgetPasswordSerializer(
+                data={"email": self.user.email, "otp": 123456, "password": "New@1234"}
+            )
+
+            with pytest.raises(custom_exceptions.InvalidOTPException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.INVALID_OTP_MESSAGE
+
+    def test_forget_password_valid_user_same_password(self):
+
+        self.user.set_password(self.default_password)
+        self.user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+
+            serializer = user_serializers.ForgetPasswordSerializer(
+                data={"email": self.user.email, "otp": 123456, "password": self.default_password}
+            )
+            with pytest.raises(custom_exceptions.SamePasswordException) as exc:
+                serializer.is_valid(raise_exception=True)
+            assert str(exc.value.detail) == response_messages.SAME_PASSWORD_MESSAGE
+
+    def test_forget_password_invalid_user(self):
+        fake_email = "noexiststhisuser@user.test"
+        with (
+            patch("users.api.persistence.UserPersistence.get_user_by_email", return_value=None),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+
+            serializer = user_serializers.ForgetPasswordSerializer(
+                data={"email": fake_email, "otp": 123456, "password": "New@1234"}
+            )
+
+            with pytest.raises(custom_exceptions.UserNotFoundException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.USER_NOT_FOUND_MESSAGE

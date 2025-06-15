@@ -25,8 +25,7 @@ class TestUserViewsets:
             "login": reverse("login"),
             "request_otp": reverse("request-otp"),
             "verify_email": reverse("verify-email"),
-            # "forget_password": reverse("forget-password"),
-            # "update_profile": reverse("profile-update"),
+            "forget_password": reverse("forget-password"),
         }
         self.default_password = "Valid@1234"
 
@@ -86,3 +85,23 @@ class TestUserViewsets:
             assert response.status_code == 200
             assert response.data == response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE
             assert self.user_unverified.is_verified
+
+    def test_forget_password(self):
+        new_password: str = "New@1234"
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.user_verified,
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+            payload = {
+                "email": self.user_verified.email,
+                "otp": 123456,
+                "password": new_password,
+            }
+            response = self.client.put(self.routes["forget_password"], data=payload, format="json")
+            self.user_verified.refresh_from_db()
+
+            assert response.status_code == 200
+            assert response.data == response_messages.FORGOT_PASSWORD_SUCCESS_MESSAGE
