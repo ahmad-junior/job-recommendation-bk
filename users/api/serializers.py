@@ -9,6 +9,7 @@ import constants.choices as custom_choices
 import constants.regex as custom_regex
 import constants.response_messages as response_messages
 import users.api.persistence as user_persistence
+import users.helpers.otp_manager as otp_manager
 import users.models as user_models
 
 
@@ -78,6 +79,58 @@ class UserLoginSerializer(serializers.Serializer):
         user_persistence.UserPersistence.update_user_login_time(user=user)
 
         return user_persistence.UserPersistence.generate_tokens(user)
+
+
+class RequestOTPSerializer(serializers.Serializer):
+    """
+    Serializer for requesting OTP based on the user's email.
+    """
+
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value: str) -> str:
+        """
+        Validate that the user exists by email.
+
+        Args:
+            value (str): The email provided by the user.
+
+        Returns:
+            str: The validated email.
+
+        Raises:
+            custom_exceptions.UserNotFoundException: If no user exists with the provided email.
+        """
+        user = user_persistence.UserPersistence.check_user_exists(value)
+        if not user:
+            raise custom_exceptions.UserNotFoundException()
+        return value
+
+    def create(self, validated_data: Dict[str, str]) -> Dict[str, str] | int | None:
+        """
+        Create an OTP for the user and handle rate limiting.
+
+        Args:
+            validated_data (dict): The validated input data.
+
+        Returns:
+            dict: The response containing the OTP or the status message.
+
+        Raises:
+            custom_exceptions.CustomException: If there are too many OTP requests.
+        """
+        email = cast(str, validated_data.get("email"))
+
+        otp_manager_ins = otp_manager.OTPManager()
+
+        try:
+            user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+            otp = otp_manager_ins.set_otp(email)
+            otp_manager_ins.send_otp(otp=otp, user=user)
+        except ValueError as e:
+            raise custom_exceptions.ServerException(detail=str(e))
+
+        return response_messages.OTP_SENT_MESSAGE
 
 
 class TokenResponseSerializer(serializers.Serializer):
