@@ -8,3 +8,18 @@ UNVERIFIED_USER_MESSAGE: str = "Please verify your account before logging in."
 ACCOUNT_LOCKED_MESSAGE: str = (
     "Your account is locked due to too many failed login attempts. Please try again later."
 )
+FORBIDDEN_MESSAGE: str = "You do not have permission to perform this action."
+
+
+OTP_TEMPLATE: str = "email/otp.html"
+OTP_SUBJECT: str = "JRS | OTP | One Time Password"
+
+
+def otp_already_exists_message(remaining_time: str) -> str:
+    temp: str = "OTP already exists. Please wait, try again in {time}"
+    return temp.format(time=remaining_time)
+
+
+def too_many_otp_requests_message(remaining_time: str) -> str:
+    temp: str = "Too many OTP requests. Try again in {time}."
+    return temp.format(time=remaining_time)
