@@ -30,3 +30,11 @@ class TestCustomExceptions:
             assert e.status_code == status.HTTP_401_UNAUTHORIZED
             assert e.default_detail == custom_exceptions.InvalidCredentialsException.default_detail
             assert e.default_code == "invalid_credentials"
+
+    def test_forbidden_action_exception(self):
+        try:
+            raise custom_exceptions.ForbiddenActionException()
+        except custom_exceptions.ForbiddenActionException as e:
+            assert e.status_code == status.HTTP_403_FORBIDDEN
+            assert e.default_detail == custom_exceptions.ForbiddenActionException.default_detail
+            assert e.default_code == "forbidden_action"
