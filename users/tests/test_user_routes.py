@@ -35,17 +35,17 @@ class TestUserRoutes:
         response = client.post(url, {}, format="json")
         assert response.status_code != status.HTTP_404_NOT_FOUND
 
-    # def test_request_otp_route_exists(self, client):
-    #     url = reverse("request-otp")
-    #     response = client.post(url, {}, format="json")
-    #     assert response.status_code != status.HTTP_404_NOT_FOUND
+    def test_request_otp_route_exists(self, client):
+        url = reverse("request-otp")
+        response = client.post(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND
 
     # def test_forget_password_route_exists(self, client):
     #     url = reverse("forget-password")
     #     response = client.post(url, {}, format="json")
     #     assert response.status_code != status.HTTP_404_NOT_FOUND
 
-    # def test_verify_email_route_exists(self, client):
-    #     url = reverse("verify-email")
-    #     response = client.put(url, {}, format="json")
-    #     assert response.status_code != status.HTTP_404_NOT_FOUND
+    def test_verify_email_route_exists(self, client):
+        url = reverse("verify-email")
+        response = client.put(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND

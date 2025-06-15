@@ -24,8 +24,8 @@ class TestUserViewsets:
             "register": reverse("register"),
             "login": reverse("login"),
             "request_otp": reverse("request-otp"),
+            "verify_email": reverse("verify-email"),
             # "forget_password": reverse("forget-password"),
-            # "verify_email": reverse("verify-email"),
             # "update_profile": reverse("profile-update"),
         }
         self.default_password = "Valid@1234"
@@ -67,3 +67,22 @@ class TestUserViewsets:
 
             assert response.status_code == 200
             assert response.data == response_messages.OTP_SENT_MESSAGE
+
+    def test_verify_email(self):
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.user_unverified,
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+            response = self.client.put(
+                self.routes["verify_email"],
+                data={"email": self.user_unverified.email, "otp": 123456},
+                format="json",
+            )
+            self.user_unverified.refresh_from_db()
+
+            assert response.status_code == 200
+            assert response.data == response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE
+            assert self.user_unverified.is_verified

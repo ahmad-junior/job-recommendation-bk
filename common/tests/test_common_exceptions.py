@@ -46,3 +46,11 @@ class TestCustomExceptions:
             assert e.status_code == status.HTTP_403_FORBIDDEN
             assert e.default_detail == custom_exceptions.ForbiddenActionException.default_detail
             assert e.default_code == "forbidden_action"
+
+    def test_invalid_otp_exception(self):
+        try:
+            raise custom_exceptions.InvalidOTPException()
+        except custom_exceptions.InvalidOTPException as e:
+            assert e.status_code == status.HTTP_400_BAD_REQUEST
+            assert e.default_detail == custom_exceptions.InvalidOTPException.default_detail
+            assert e.default_code == "invalid_otp"

@@ -72,3 +72,17 @@ class UserNotFoundException(APIException):
     status_code = status.HTTP_404_NOT_FOUND
     default_detail = response_messages.USER_NOT_FOUND_MESSAGE
     default_code = "user_not_found"
+
+
+class InvalidOTPException(APIException):
+    """
+    Exception raised when an OTP is invalid or expired.
+
+    :param status_code: 400
+    :param default_detail: response_messages.INVALID_OTP_MESSAGE
+    :param default_code: 'invalid_otp'
+    """
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_detail = response_messages.INVALID_OTP_MESSAGE
+    default_code = "invalid_otp"

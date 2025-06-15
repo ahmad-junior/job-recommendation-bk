@@ -107,3 +107,29 @@ class RequestOTPView(APIView):
         otp_response = serializer.save(request=self.request)
 
         return Response(otp_response, status=status.HTTP_200_OK)
+
+
+class VerifyEmailView(APIView):
+    """
+    API view for verify user email.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.AllowAny]
+    serializer_class = user_serializers.VerifyEmailSerializer
+
+    def put(self, request):
+        """
+        Verify Email if the OTP is correct.
+
+        Args:
+            request (Request): The HTTP POST request containing email, and OTP.
+
+        Returns:
+            Response: JSON response confirming the email is verified.
+        """
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE, status=status.HTTP_200_OK)

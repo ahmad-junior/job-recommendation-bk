@@ -292,3 +292,75 @@ class TestUserSerializers:
 
             with pytest.raises(ValidationError):
                 serializer.is_valid(raise_exception=True)
+
+    def test_verify_email_valid(self):
+        self.user.is_verified = False
+        self.user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+            serializer = user_serializers.VerifyEmailSerializer(
+                data={"email": self.user.email, "otp": 123456}
+            )
+            assert serializer.is_valid(), serializer.errors
+            serializer.save()
+            assert self.user.is_verified
+
+    def test_verify_email_invalid(self):
+        fake_email = "fakemail@user.test"
+        with (
+            patch("users.api.persistence.UserPersistence.get_user_by_email", return_value=None),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+
+            serializer = user_serializers.VerifyEmailSerializer(
+                data={"email": fake_email, "otp": 123456}
+            )
+
+            with pytest.raises(custom_exceptions.UserNotFoundException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.USER_NOT_FOUND_MESSAGE
+
+    def test_verify_email_invalid_otp(self):
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=False),
+        ):
+
+            serializer = user_serializers.VerifyEmailSerializer(
+                data={"email": self.user.email, "otp": 654321}
+            )
+
+            with pytest.raises(custom_exceptions.InvalidOTPException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.INVALID_OTP_MESSAGE
+
+    def test_verify_email_already_verified(self):
+
+        self.user.is_verified = True
+        self.user.save()
+
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email", return_value=self.user
+            ),
+            patch("users.helpers.otp_manager.OTPManager.verify_otp", return_value=True),
+        ):
+
+            serializer = user_serializers.VerifyEmailSerializer(
+                data={"email": self.user.email, "otp": 123456}
+            )
+
+            with pytest.raises(PermissionDenied) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.ALREADY_VERIFIED_USER_MESSAGE
