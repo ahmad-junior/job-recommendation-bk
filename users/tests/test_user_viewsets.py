@@ -1,8 +1,11 @@
+from unittest.mock import patch
+
 import pytest
 from django.forms.models import model_to_dict
 from django.urls import reverse
 from rest_framework.test import APIClient
 
+import constants.response_messages as response_messages
 from users.tests import factories as user_factories
 
 
@@ -14,10 +17,13 @@ class TestUserViewsets:
         self.payload = model_to_dict(self.payload)
         self.client = APIClient()
         self.user_verified = user_factories.UserFactory.create(is_verified=True, lockout_until=None)
+        self.user_unverified = user_factories.UserFactory.create(
+            is_verified=False, lockout_until=None
+        )
         self.routes = {
             "register": reverse("register"),
             "login": reverse("login"),
-            # "request_otp": reverse("request-otp"),
+            "request_otp": reverse("request-otp"),
             # "forget_password": reverse("forget-password"),
             # "verify_email": reverse("verify-email"),
             # "update_profile": reverse("profile-update"),
@@ -39,3 +45,25 @@ class TestUserViewsets:
         assert response.status_code == 200
         assert "access" in response.data
         assert "refresh" in response.data
+
+    def test_request_otp(self):
+        with (
+            patch(
+                "users.api.persistence.UserPersistence.check_user_exists",
+                return_value=self.user_unverified,
+            ),
+            patch(
+                "users.api.persistence.UserPersistence.get_user_by_email",
+                return_value=self.user_unverified,
+            ),
+            patch("users.helpers.otp_manager.OTPManager.set_otp", return_value=123456),
+            patch("users.helpers.otp_manager.OTPManager.send_otp"),
+        ):
+            response = self.client.post(
+                self.routes["request_otp"],
+                data={"email": self.user_unverified.email},
+                format="json",
+            )
+
+            assert response.status_code == 200
+            assert response.data == response_messages.OTP_SENT_MESSAGE

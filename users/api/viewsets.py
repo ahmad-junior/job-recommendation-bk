@@ -80,3 +80,30 @@ class AuthUserLoginView(APIView):
         serializer = self.serializer_class(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+
+class RequestOTPView(APIView):
+    """
+    API view for requesting OTP based on the user's email.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = user_serializers.RequestOTPSerializer
+
+    def post(self, request):
+        """
+        Generate and send OTP to the user based on email.
+
+        Args:
+            request (Request): The HTTP POST request containing the user's email.
+
+        Returns:
+            Response: JSON response with OTP status.
+        """
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+
+        otp_response = serializer.save(request=self.request)
+
+        return Response(otp_response, status=status.HTTP_200_OK)

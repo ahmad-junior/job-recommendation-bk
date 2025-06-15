@@ -23,7 +23,7 @@ urlpatterns = [
     # Custom Users Auth
     path("user/auth/register/", user_viewsets.AuthUserRegistrationView.as_view(), name="register"),
     path("user/auth/login/", user_viewsets.AuthUserLoginView.as_view(), name="login"),
-    # path("user/auth/request-otp/", user_viewsets.RequestOTPView.as_view(), name="request-otp"),
+    path("user/auth/request-otp/", user_viewsets.RequestOTPView.as_view(), name="request-otp"),
     # path(
     #     "user/auth/forget-password/",
     #     user_viewsets.ForgetPasswordView.as_view(),

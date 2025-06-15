@@ -3,12 +3,14 @@ PASSWORD_ERROR_MESSAGE: str = (
 )
 USER_REGISTERED_MESSAGE: str = "User registered successfully."
 USER_EXISTS_MESSAGE: str = "A user with this email already exists."
+USER_NOT_FOUND_MESSAGE: str = "User not found with the provided email."
 INVALID_CREDENTIALS_MESSAGE: str = "Invalid email or password."
 UNVERIFIED_USER_MESSAGE: str = "Please verify your account before logging in."
 ACCOUNT_LOCKED_MESSAGE: str = (
     "Your account is locked due to too many failed login attempts. Please try again later."
 )
 FORBIDDEN_MESSAGE: str = "You do not have permission to perform this action."
+OTP_SENT_MESSAGE: dict = {"message": "OTP has been sent to your email."}
 
 
 OTP_TEMPLATE: str = "email/otp.html"

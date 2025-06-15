@@ -58,3 +58,17 @@ class ForbiddenActionException(APIException):
     status_code = status.HTTP_403_FORBIDDEN
     default_detail = response_messages.FORBIDDEN_MESSAGE
     default_code = "forbidden_action"
+
+
+class UserNotFoundException(APIException):
+    """
+    Exception raised when a user is not found based on the provided email.
+
+    :param status_code: 404
+    :param default_detail: response_messages.USER_NOT_FOUND_MESSAGE
+    :param default_code: 'user_not_found'
+    """
+
+    status_code = status.HTTP_404_NOT_FOUND
+    default_detail = response_messages.USER_NOT_FOUND_MESSAGE
+    default_code = "user_not_found"

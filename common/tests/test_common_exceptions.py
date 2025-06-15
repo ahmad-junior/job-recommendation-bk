@@ -31,6 +31,14 @@ class TestCustomExceptions:
             assert e.default_detail == custom_exceptions.InvalidCredentialsException.default_detail
             assert e.default_code == "invalid_credentials"
 
+    def test_user_not_found_exception(self):
+        try:
+            raise custom_exceptions.UserNotFoundException()
+        except custom_exceptions.UserNotFoundException as e:
+            assert e.status_code == status.HTTP_404_NOT_FOUND
+            assert e.default_detail == custom_exceptions.UserNotFoundException.default_detail
+            assert e.default_code == "user_not_found"
+
     def test_forbidden_action_exception(self):
         try:
             raise custom_exceptions.ForbiddenActionException()

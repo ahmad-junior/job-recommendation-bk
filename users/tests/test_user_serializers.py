@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from django.forms.models import model_to_dict
 from django.utils import timezone
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied, ValidationError
 
 import common.exceptions as custom_exceptions
 import constants.response_messages as response_messages
@@ -18,6 +18,10 @@ class TestUserSerializers:
 
     @pytest.fixture(autouse=True)
     def setup(self):
+        self.user = user_factories.UserFactory.create(
+            is_admin=False,
+            is_verified=True,
+        )
         self.valid_user_data = user_factories.UserFactory.build(
             email="testvalidserializer@serializer.com", is_verified=True
         )
@@ -207,3 +211,84 @@ class TestUserSerializers:
                 serializer.is_valid(raise_exception=True)
 
             assert str(exc.value.detail) == response_messages.ACCOUNT_LOCKED_MESSAGE
+
+    def test_request_otp_valid_user(self):
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.check_user_exists",
+                    return_value=self.user,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.get_user_by_email",
+                    return_value=self.user,
+                )
+            )
+            stack.enter_context(
+                patch("users.helpers.otp_manager.OTPManager.set_otp", return_value=123456)
+            )
+            stack.enter_context(patch("users.helpers.otp_manager.OTPManager.send_otp"))
+
+            serializer = user_serializers.RequestOTPSerializer(data={"email": self.user.email})
+            assert serializer.is_valid(), serializer.errors
+            assert serializer.save() == response_messages.OTP_SENT_MESSAGE
+
+    def test_request_otp_server_exception(self):
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.check_user_exists",
+                    return_value=self.user,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.get_user_by_email",
+                    return_value=self.user,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "users.helpers.otp_manager.OTPManager.set_otp",
+                    side_effect=ValueError("Error occurred on the server"),
+                )
+            )
+            stack.enter_context(patch("users.helpers.otp_manager.OTPManager.send_otp"))
+
+            serializer = user_serializers.RequestOTPSerializer(data={"email": self.user.email})
+            assert serializer.is_valid()
+
+            with pytest.raises(custom_exceptions.ServerException) as exc:
+                serializer.save()
+
+            assert "occurred on the server" in str(exc.value.detail)
+
+    def test_request_otp_invalid_user(self):
+        fake_email = "nonexistent@example.com"
+
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch("users.api.persistence.UserPersistence.check_user_exists", return_value=None)
+            )
+
+            serializer = user_serializers.RequestOTPSerializer(data={"email": fake_email})
+
+            with pytest.raises(custom_exceptions.UserNotFoundException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.USER_NOT_FOUND_MESSAGE
+
+    def test_request_otp_invalid_email(self):
+        fake_email = "nonexistent"
+
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch("users.api.persistence.UserPersistence.check_user_exists", return_value=None)
+            )
+
+            serializer = user_serializers.RequestOTPSerializer(data={"email": fake_email})
+
+            with pytest.raises(ValidationError):
+                serializer.is_valid(raise_exception=True)
