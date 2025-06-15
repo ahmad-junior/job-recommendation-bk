@@ -1,5 +1,6 @@
 from typing import Any, Dict, cast
 
+from django.contrib.auth.hashers import make_password
 from django.core.validators import RegexValidator
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -168,6 +169,56 @@ class VerifyEmailSerializer(serializers.Serializer):
 
         user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
         user.is_verified = True
+        user.save()
+
+
+class ForgetPasswordSerializer(serializers.Serializer):
+    """
+    Serializer for the Forget Password.
+    """
+
+    email = serializers.EmailField(required=True)
+    otp = serializers.CharField(required=True)
+    password = serializers.CharField(
+        write_only=True,
+        required=True,
+        validators=[
+            RegexValidator(
+                regex=custom_regex.PASSWORD_REGEX,
+                message=response_messages.PASSWORD_ERROR_MESSAGE,
+            )
+        ],
+    )
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        """Ensure user exists and validate OTP."""
+        email = cast(str, attrs.get("email"))
+        password = cast(str, attrs.get("password"))
+        otp = cast(str, attrs.get("otp"))
+
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+
+        if not user:
+            raise custom_exceptions.UserNotFoundException()
+
+        if user.check_password(password):
+            raise custom_exceptions.SamePasswordException()
+
+        otp_manager_ins = otp_manager.OTPManager()
+        check_otp = otp_manager_ins.verify_otp(user_identifier=email, otp=int(otp))
+
+        if not check_otp:
+            raise custom_exceptions.InvalidOTPException()
+
+        return attrs
+
+    def save(self) -> None:
+        """Update the user's password if OTP is correct."""
+        email = self.validated_data["email"]
+        password = self.validated_data["password"]
+
+        user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
+        user.password = make_password(password)
         user.save()
 
 

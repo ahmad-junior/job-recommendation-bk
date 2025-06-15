@@ -133,3 +133,31 @@ class VerifyEmailView(APIView):
         serializer.save()
 
         return Response(response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE, status=status.HTTP_200_OK)
+
+
+class ForgetPasswordView(APIView):
+    """
+    API view for resetting forgotten passwords.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.AllowAny]
+    serializer_class = user_serializers.ForgetPasswordSerializer
+
+    def put(self, request):
+        """
+        Reset password if the OTP is correct.
+
+        Args:
+            request (Request): The HTTP POST request containing email, OTP, and new password.
+
+        Returns:
+            Response: JSON response confirming the password reset.
+        """
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            response_messages.FORGOT_PASSWORD_SUCCESS_MESSAGE, status=status.HTTP_200_OK
+        )

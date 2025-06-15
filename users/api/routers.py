@@ -29,9 +29,9 @@ urlpatterns = [
         user_viewsets.VerifyEmailView.as_view(),
         name="verify-email",
     ),
-    # path(
-    #     "user/auth/forget-password/",
-    #     user_viewsets.ForgetPasswordView.as_view(),
-    #     name="forget-password",
-    # ),
+    path(
+        "user/auth/forget-password/",
+        user_viewsets.ForgetPasswordView.as_view(),
+        name="forget-password",
+    ),
 ]

@@ -86,3 +86,17 @@ class InvalidOTPException(APIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = response_messages.INVALID_OTP_MESSAGE
     default_code = "invalid_otp"
+
+
+class SamePasswordException(APIException):
+    """
+    Exception raised when the user tries to reset the password to the same password.
+
+    :param status_code: 400
+    :param default_detail: response_messages.SAME_PASSWORD_MESSAGE
+    :param default_code: 'same_password'
+    """
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_detail = response_messages.SAME_PASSWORD_MESSAGE
+    default_code = "same_password"
