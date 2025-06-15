@@ -124,7 +124,7 @@ class RequestOTPSerializer(serializers.Serializer):
         otp_manager_ins = otp_manager.OTPManager()
 
         try:
-            user = user_persistence.UserPersistence.get_user_by_email(email=email)
+            user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
             otp = otp_manager_ins.set_otp(email)
             otp_manager_ins.send_otp(otp=otp, user=user)
         except ValueError as e:
