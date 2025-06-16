@@ -18,10 +18,12 @@ class TestUserSerializers:
 
     @pytest.fixture(autouse=True)
     def setup(self):
+        self.default_password = "Valid@1234"
         self.user = user_factories.UserFactory.create(
-            is_admin=False,
-            is_verified=True,
+            is_admin=False, is_verified=True, status="active"
         )
+        self.user.set_password(self.default_password)
+        self.user.save()
         self.valid_user_data = user_factories.UserFactory.build(
             email="testvalidserializer@serializer.com", is_verified=True
         )
@@ -31,8 +33,6 @@ class TestUserSerializers:
             lockout_until=None,
             login_attempts=0,
         )
-        self.default_password = "Valid@1234"
-        self.wrong_password = "wrong_password"
 
     def test_register_serializer_success(self):
         with ExitStack() as stack:
@@ -61,7 +61,12 @@ class TestUserSerializers:
 
     def test_login_serializer_valid(self):
         with ExitStack() as stack:
-            stack.enter_context(patch("users.api.persistence.UserPersistence.get_user_by_email"))
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.get_user_by_email",
+                    return_value=self.user,
+                )
+            )
             stack.enter_context(
                 patch("users.api.persistence.UserPersistence.check_lockout", return_value=None)
             )
@@ -74,15 +79,44 @@ class TestUserSerializers:
 
             serializer = user_serializers.UserLoginSerializer(
                 data={
-                    "email": self.valid_user_data["email"],
-                    "password": self.valid_user_data["password"],
+                    "email": self.user.email,
+                    "password": self.default_password,
                 }
             )
             assert serializer.is_valid(), serializer.errors
             assert serializer.validated_data["access"] == "access_token"
             assert serializer.validated_data["refresh"] == "refresh_token"
 
+    def test_login_serializer_inactive_user(self):
+        self.user.status = "inactive"
+        self.user.save()
+
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch(
+                    "users.api.persistence.UserPersistence.get_user_by_email",
+                    return_value=self.user,
+                )
+            )
+            stack.enter_context(
+                patch("users.api.persistence.UserPersistence.check_lockout", return_value=None)
+            )
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={
+                    "email": self.user.email,
+                    "password": self.default_password,
+                }
+            )
+            with pytest.raises(custom_exceptions.InactiveUserException) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.INACTIVE_USER_MESSAGE
+
     def test_login_serializer_unverified_user(self):
+        self.not_verified_user.set_password(self.default_password)
+        self.not_verified_user.save()
+
         with (
             patch(
                 "users.api.persistence.UserPersistence.get_user_by_email",
@@ -94,11 +128,11 @@ class TestUserSerializers:
             serializer = user_serializers.UserLoginSerializer(
                 data={
                     "email": self.not_verified_user.email,
-                    "password": self.not_verified_user.password,
+                    "password": self.default_password,
                 }
             )
 
-            with pytest.raises(PermissionDenied) as exc:
+            with pytest.raises(custom_exceptions.NotVerifiedUserException) as exc:
                 serializer.is_valid(raise_exception=True)
 
             assert str(exc.value.detail) == response_messages.UNVERIFIED_USER_MESSAGE

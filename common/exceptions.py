@@ -100,3 +100,32 @@ class SamePasswordException(APIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = response_messages.SAME_PASSWORD_MESSAGE
     default_code = "same_password"
+
+
+class NotVerifiedUserException(APIException):
+    """
+    Exception raised when a user attempts an action that requires email verification
+    but the account is not yet verified.
+
+    :param status_code: 409
+    :param default_detail: response_messages.UNVERIFIED_USER_MESSAGE
+    :param default_code: 'not_verified'
+    """
+
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = response_messages.UNVERIFIED_USER_MESSAGE
+    default_code = "not_verified"
+
+
+class InactiveUserException(APIException):
+    """
+    Exception raised when an inactive user attempts to authenticate or access protected resources.
+
+    :param status_code: 403
+    :param default_detail: response_messages.INACTIVE_USER_MESSAGE
+    :param default_code: 'inactive_user'
+    """
+
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = response_messages.INACTIVE_USER_MESSAGE
+    default_code = "inactive_user"

@@ -16,6 +16,9 @@ SAME_PASSWORD_MESSAGE: str = "You cannot set the same password as before."
 FORGOT_PASSWORD_SUCCESS_MESSAGE: dict = {"message": "Password has been reset successfully."}
 INVALID_OTP_MESSAGE: str = "Invalid or expired OTP."
 ALREADY_VERIFIED_USER_MESSAGE: str = "User is already verified. Please try to login."
+INACTIVE_USER_MESSAGE: str = (
+    "Your account isn't active. Please reach out to support for assistance."
+)
 
 
 OTP_TEMPLATE: str = "email/otp.html"
