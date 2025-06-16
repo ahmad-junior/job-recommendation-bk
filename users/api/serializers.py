@@ -69,13 +69,16 @@ class UserLoginSerializer(serializers.Serializer):
 
         user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
 
-        if not user.is_verified:
-            raise PermissionDenied(response_messages.UNVERIFIED_USER_MESSAGE)
-
         user_persistence.UserPersistence.check_lockout(user)
 
         if not user.check_password(password):
             user_persistence.UserPersistence.handle_failed_login_attempt(user)
+
+        if not user.is_verified:
+            raise custom_exceptions.NotVerifiedUserException()
+
+        if user.status != "active":
+            raise custom_exceptions.InactiveUserException()
 
         user_persistence.UserPersistence.update_user_login_time(user=user)
 

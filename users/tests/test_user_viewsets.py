@@ -16,7 +16,9 @@ class TestUserViewsets:
         self.payload = user_factories.UserFactory.build()
         self.payload = model_to_dict(self.payload)
         self.client = APIClient()
-        self.user_verified = user_factories.UserFactory.create(is_verified=True, lockout_until=None)
+        self.user_verified = user_factories.UserFactory.create(
+            is_verified=True, lockout_until=None, status="active"
+        )
         self.user_unverified = user_factories.UserFactory.create(
             is_verified=False, lockout_until=None
         )
