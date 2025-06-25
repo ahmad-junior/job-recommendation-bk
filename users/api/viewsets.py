@@ -1,3 +1,5 @@
+import os
+
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -79,7 +81,38 @@ class AuthUserLoginView(APIView):
         """
         serializer = self.serializer_class(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+        validated_data = serializer.validated_data
+
+        access_token = validated_data.get("access")
+        refresh_token = validated_data.get("refresh")
+
+        response_data = {
+            "id": validated_data.get("id"),
+            "name": validated_data.get("name"),
+            "isAdmin": validated_data.get("isAdmin", False),
+        }
+
+        response = Response(response_data, status=status.HTTP_200_OK)
+
+        response.set_cookie(
+            key=os.environ.get("ACCESS_TOKEN_COOKIE_NAME"),
+            value=access_token,
+            httponly=os.environ.get("IS_HTTP_ONLY_COOKIES"),
+            secure=os.environ.get("IS_SECURE_COOKIES"),
+            samesite=os.environ.get("SAME_SITE_COOKIES"),
+            max_age=int(os.environ.get("ACCESS_TOKEN_COOKIE_AGE")),
+        )
+        response.set_cookie(
+            key=os.environ.get("REFRESH_TOKEN_COOKIE_NAME"),
+            value=refresh_token,
+            httponly=os.environ.get("IS_HTTP_ONLY_COOKIES"),
+            secure=os.environ.get("IS_SECURE_COOKIES"),
+            samesite=os.environ.get("SAME_SITE_COOKIES"),
+            max_age=int(os.environ.get("REFRESH_TOKEN_COOKIE_AGE")),
+        )
+
+        return response
 
 
 class RequestOTPView(APIView):

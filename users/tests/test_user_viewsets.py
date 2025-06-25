@@ -44,8 +44,9 @@ class TestUserViewsets:
         response = self.client.post(self.routes["login"], data=payload, format="json")
 
         assert response.status_code == 200
-        assert "access" in response.data
-        assert "refresh" in response.data
+        assert "name" in response.data
+        assert "id" in response.data
+        assert "isAdmin" in response.data
 
     def test_request_otp(self):
         with (

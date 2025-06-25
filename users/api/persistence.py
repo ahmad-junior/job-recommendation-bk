@@ -118,6 +118,9 @@ class UserPersistence:
         Generate JWT tokens for a user.
         """
         refresh_ins = RefreshToken.for_user(user)
+
+        refresh_ins["is_admin"] = user.is_admin
+
         access_token = str(refresh_ins.access_token)  # type: ignore[attr-defined]
 
         token_response_ins = custom_types.TokenResponse(
