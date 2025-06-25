@@ -101,7 +101,7 @@ class AuthUserLoginView(APIView):
             httponly=os.environ.get("IS_HTTP_ONLY_COOKIES"),
             secure=os.environ.get("IS_SECURE_COOKIES"),
             samesite=os.environ.get("SAME_SITE_COOKIES"),
-            max_age=int(os.environ.get("ACCESS_TOKEN_COOKIE_AGE")),
+            max_age=int(os.environ.get("ACCESS_TOKEN_COOKIE_AGE", 86400)),
         )
         response.set_cookie(
             key=os.environ.get("REFRESH_TOKEN_COOKIE_NAME"),
@@ -109,7 +109,7 @@ class AuthUserLoginView(APIView):
             httponly=os.environ.get("IS_HTTP_ONLY_COOKIES"),
             secure=os.environ.get("IS_SECURE_COOKIES"),
             samesite=os.environ.get("SAME_SITE_COOKIES"),
-            max_age=int(os.environ.get("REFRESH_TOKEN_COOKIE_AGE")),
+            max_age=int(os.environ.get("REFRESH_TOKEN_COOKIE_AGE", 604800)),
         )
 
         return response
