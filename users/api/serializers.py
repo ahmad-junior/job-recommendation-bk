@@ -225,6 +225,42 @@ class ForgetPasswordSerializer(serializers.Serializer):
         user.save()
 
 
+class ChangePasswordSerializer(serializers.Serializer):
+    """
+    Serializer for changing the user's password.
+    """
+
+    old_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(
+        required=True,
+        write_only=True,
+        validators=[
+            RegexValidator(
+                regex=custom_regex.PASSWORD_REGEX,
+                message=response_messages.PASSWORD_ERROR_MESSAGE,
+            )
+        ],
+    )
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        """Ensure the old password is correct."""
+        user = cast(user_models.User, self.context["request"].user)
+
+        if attrs["old_password"] == attrs["new_password"]:
+            raise custom_exceptions.SamePasswordException()
+
+        if not user.check_password(attrs["old_password"]):
+            raise custom_exceptions.InvalidCredentialsException()
+
+        return attrs
+
+    def save(self) -> None:
+        """Update the user's password."""
+        user = cast(user_models.User, self.context["request"].user)
+        user.password = make_password(self.validated_data["new_password"])
+        user.save()
+
+
 class TokenResponseSerializer(serializers.Serializer):
     """
     Serializer for the TokenResponse class to return the token data as JSON.

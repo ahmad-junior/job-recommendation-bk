@@ -194,3 +194,31 @@ class ForgetPasswordView(APIView):
         return Response(
             response_messages.FORGOT_PASSWORD_SUCCESS_MESSAGE, status=status.HTTP_200_OK
         )
+
+
+class ChangePasswordView(APIView):
+    """
+    API view for changing the user's password.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.ChangePasswordSerializer
+
+    def put(self, request):
+        """
+        Change the user's password.
+
+        Args:
+            request (Request): The HTTP PUT request containing the old and new passwords.
+
+        Returns:
+            Response: JSON response confirming the password change.
+        """
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            response_messages.PASSWORD_CHANGE_SUCCESS_MESSAGE, status=status.HTTP_200_OK
+        )

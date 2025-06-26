@@ -49,3 +49,8 @@ class TestUserRoutes:
         url = reverse("verify-email")
         response = client.put(url, {}, format="json")
         assert response.status_code != status.HTTP_404_NOT_FOUND
+
+    def test_change_password_route_exists(self, client):
+        url = reverse("change-password")
+        response = client.put(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND

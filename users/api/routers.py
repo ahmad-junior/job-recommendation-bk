@@ -34,4 +34,9 @@ urlpatterns = [
         user_viewsets.ForgetPasswordView.as_view(),
         name="forget-password",
     ),
+    path(
+        "user/auth/change-password/",
+        user_viewsets.ChangePasswordView.as_view(),
+        name="change-password",
+    ),
 ]

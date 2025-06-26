@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 from django.forms.models import model_to_dict
 from django.urls import reverse
+from rest_framework import status
 from rest_framework.test import APIClient
 
 import constants.response_messages as response_messages
@@ -22,12 +23,14 @@ class TestUserViewsets:
         self.user_unverified = user_factories.UserFactory.create(
             is_verified=False, lockout_until=None
         )
+        self.client.force_authenticate(user=self.user_verified)
         self.routes = {
             "register": reverse("register"),
             "login": reverse("login"),
             "request_otp": reverse("request-otp"),
             "verify_email": reverse("verify-email"),
             "forget_password": reverse("forget-password"),
+            "change_password": reverse("change-password"),
         }
         self.default_password = "Valid@1234"
 
@@ -43,7 +46,7 @@ class TestUserViewsets:
         payload = {"email": self.user_verified.email, "password": self.default_password}
         response = self.client.post(self.routes["login"], data=payload, format="json")
 
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
         assert "name" in response.data
         assert "id" in response.data
         assert "isAdmin" in response.data
@@ -67,7 +70,7 @@ class TestUserViewsets:
                 format="json",
             )
 
-            assert response.status_code == 200
+            assert response.status_code == status.HTTP_200_OK
             assert response.data == response_messages.OTP_SENT_MESSAGE
 
     def test_verify_email(self):
@@ -85,7 +88,7 @@ class TestUserViewsets:
             )
             self.user_unverified.refresh_from_db()
 
-            assert response.status_code == 200
+            assert response.status_code == status.HTTP_200_OK
             assert response.data == response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE
             assert self.user_unverified.is_verified
 
@@ -106,5 +109,20 @@ class TestUserViewsets:
             response = self.client.put(self.routes["forget_password"], data=payload, format="json")
             self.user_verified.refresh_from_db()
 
-            assert response.status_code == 200
+            assert response.status_code == status.HTTP_200_OK
             assert response.data == response_messages.FORGOT_PASSWORD_SUCCESS_MESSAGE
+
+    def test_change_password(self):
+        new_password: str = "New@1234"
+        self.user_verified.set_password(self.default_password)
+        self.user_verified.save()
+
+        payload = {
+            "old_password": self.default_password,
+            "new_password": new_password,
+        }
+        response = self.client.put(self.routes["change_password"], data=payload, format="json")
+        self.user_verified.refresh_from_db()
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == response_messages.PASSWORD_CHANGE_SUCCESS_MESSAGE

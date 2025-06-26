@@ -6,6 +6,8 @@ import pytest
 from django.forms.models import model_to_dict
 from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed, PermissionDenied, ValidationError
+from rest_framework.request import Request
+from rest_framework.test import APIRequestFactory
 
 import common.exceptions as custom_exceptions
 import constants.response_messages as response_messages
@@ -33,6 +35,10 @@ class TestUserSerializers:
             lockout_until=None,
             login_attempts=0,
         )
+
+        self.request_factory = APIRequestFactory()
+        self.request = Request(self.request_factory.post("/"))
+        self.request.user = self.user
 
     def test_register_serializer_success(self):
         with ExitStack() as stack:
@@ -469,3 +475,49 @@ class TestUserSerializers:
                 serializer.is_valid(raise_exception=True)
 
             assert str(exc.value.detail) == response_messages.USER_NOT_FOUND_MESSAGE
+
+    def test_change_password_success(self):
+        new_password = "New@1234"
+        self.user.set_password(self.default_password)
+        self.user.save()
+
+        serializer = user_serializers.ChangePasswordSerializer(
+            data={"old_password": self.default_password, "new_password": new_password},
+            context={"request": self.request},
+        )
+        assert serializer.is_valid(), serializer.errors
+        serializer.save()
+        self.user.refresh_from_db()
+        assert self.user.check_password(new_password)
+
+    def test_change_password_same_as_old(self):
+        new_password = self.default_password
+
+        serializer = user_serializers.ChangePasswordSerializer(
+            data={"old_password": new_password, "new_password": new_password},
+            context={"request": self.request},
+        )
+        with pytest.raises(custom_exceptions.SamePasswordException):
+            serializer.is_valid(raise_exception=True)
+
+    def test_change_password_incorrect_old(self):
+
+        new_password = "NewPassword456"
+
+        serializer = user_serializers.ChangePasswordSerializer(
+            data={"old_password": "WrongPassword123", "new_password": new_password},
+            context={"request": self.request},
+        )
+        with pytest.raises(custom_exceptions.InvalidCredentialsException):
+            serializer.is_valid(raise_exception=True)
+
+    def test_change_password_invalid_format(self):
+
+        new_password = "short"
+
+        serializer = user_serializers.ChangePasswordSerializer(
+            data={"old_password": self.default_password, "new_password": new_password},
+            context={"request": self.request},
+        )
+        assert not serializer.is_valid()
+        assert "new_password" in serializer.errors
