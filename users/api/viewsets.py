@@ -115,6 +115,31 @@ class AuthUserLoginView(APIView):
         return response
 
 
+class AuthUserLogoutView(APIView):
+    """
+    API view for logging out the user.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request) -> Response:
+        """
+        Log out the user by deleting the access and refresh tokens.
+
+        Args:
+        - request (Request): The HTTP POST request to log out the user.
+
+        Returns:
+        - Response: JSON response confirming the logout.
+        """
+        response = Response(response_messages.USER_LOGOUT_MESSAGE, status=status.HTTP_200_OK)
+        response.delete_cookie(os.environ.get("ACCESS_TOKEN_COOKIE_NAME", "access_token"))
+        response.delete_cookie(os.environ.get("REFRESH_TOKEN_COOKIE_NAME", "refresh_token"))
+
+        return response
+
+
 class RequestOTPView(APIView):
     """
     API view for requesting OTP based on the user's email.

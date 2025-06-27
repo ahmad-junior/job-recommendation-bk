@@ -31,6 +31,7 @@ class TestUserViewsets:
             "verify_email": reverse("verify-email"),
             "forget_password": reverse("forget-password"),
             "change_password": reverse("change-password"),
+            "logout": reverse("logout"),
         }
         self.default_password = "Valid@1234"
 
@@ -50,6 +51,11 @@ class TestUserViewsets:
         assert "name" in response.data
         assert "id" in response.data
         assert "isAdmin" in response.data
+
+    def test_logout_user(self):
+        response = self.client.post(self.routes["logout"], format="json")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == response_messages.USER_LOGOUT_MESSAGE
 
     def test_request_otp(self):
         with (
@@ -93,7 +99,7 @@ class TestUserViewsets:
             assert self.user_unverified.is_verified
 
     def test_forget_password(self):
-        new_password: str = "New@1234"
+        new_password = "New@1234"
         with (
             patch(
                 "users.api.persistence.UserPersistence.get_user_by_email",
@@ -113,7 +119,7 @@ class TestUserViewsets:
             assert response.data == response_messages.FORGOT_PASSWORD_SUCCESS_MESSAGE
 
     def test_change_password(self):
-        new_password: str = "New@1234"
+        new_password = "New@1234"
         self.user_verified.set_password(self.default_password)
         self.user_verified.save()
 

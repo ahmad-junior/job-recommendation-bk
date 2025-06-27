@@ -39,4 +39,9 @@ urlpatterns = [
         user_viewsets.ChangePasswordView.as_view(),
         name="change-password",
     ),
+    path(
+        "user/auth/logout/",
+        user_viewsets.AuthUserLogoutView.as_view(),
+        name="logout",
+    ),
 ]
