@@ -12,6 +12,7 @@ ACCOUNT_LOCKED_MESSAGE: str = (
 FORBIDDEN_MESSAGE: str = "You do not have permission to perform this action."
 OTP_SENT_MESSAGE: dict = {"message": "OTP has been sent to your email."}
 EMAIL_VERIFY_SUCCESS_MESSAGE: dict = {"message": "Email verified successfully."}
+USER_LOGOUT_MESSAGE: dict = {"message": "User logged out successfully."}
 SAME_PASSWORD_MESSAGE: str = "You cannot set the same password as before."
 FORGOT_PASSWORD_SUCCESS_MESSAGE: dict = {"message": "Password has been reset successfully."}
 PASSWORD_CHANGE_SUCCESS_MESSAGE: dict = {"message": "Password changed successfully."}

@@ -54,3 +54,8 @@ class TestUserRoutes:
         url = reverse("change-password")
         response = client.put(url, {}, format="json")
         assert response.status_code != status.HTTP_404_NOT_FOUND
+
+    def test_logout_route_exists(self, client):
+        url = reverse("logout")
+        response = client.post(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND
