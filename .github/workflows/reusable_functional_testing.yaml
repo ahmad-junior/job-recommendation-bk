@@ -58,7 +58,12 @@ jobs:
     # install app dependencies
     - name: Install dependencies
       run: |
-        poetry install --no-root --no-ansi --no-interaction
+        poetry sync --no-root --no-ansi --no-interaction
+
+    # Run pre-commit
+    - name: Run pre-commit
+      run: |
+        pre-commit run --all-files --show-diff-on-failure --verbose
 
     # run lint ( ruff, mypy, black and others )
     - name: black, ruff and mypy
