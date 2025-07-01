@@ -20,55 +20,54 @@ jobs:
       ENVIRONMENT: development
     strategy:
       matrix:
-        platform: [ 'ubuntu-22.04' ]
-        python-version: [ '3.12' ]
+        platform: ["ubuntu-22.04"]
+        python-version: ["3.12"]
 
     steps:
+      # checkout our repo
+      - name: checkout package
+        uses: actions/checkout@v4
 
-    # checkout our repo
-    - name: checkout package
-      uses: actions/checkout@v4
+      # setup PostgreSQL
+      - name: Set up PostgreSQL
+        run: |
+          sudo /etc/init.d/postgresql start
+          sudo -u postgres psql -c "CREATE DATABASE ${{ env.DB_NAME }} OWNER postgres;"
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD '${{ env.DB_PASSWORD }}';"
 
-    # setup PostgreSQL
-    - name: Set up PostgreSQL
-      run: |
-        sudo /etc/init.d/postgresql start
-        sudo -u postgres psql -c "CREATE DATABASE ${{ env.DB_NAME }} OWNER postgres;"
-        sudo -u postgres psql -c "ALTER USER postgres PASSWORD '${{ env.DB_PASSWORD }}';"
+      # Set up Redis
+      - name: Set up Redis
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          sudo service redis-server start
 
-    # Set up Redis
-    - name: Set up Redis
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y redis-server
-        sudo service redis-server start
+      # install poetry in the system
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          version: ${{ env.poetry_version }}
 
-    # install poetry in the system
-    - name: Install Poetry
-      uses: snok/install-poetry@v1
-      with:
-        version: ${{ env.poetry_version }}
-
-    # set python and cache poetry packages
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
-      with:
+      # set python and cache poetry packages
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
           python-version: ${{ matrix.python-version }}
 
-    # install app dependencies
-    - name: Install dependencies
-      run: |
-        poetry install --no-root --no-ansi --no-interaction
+      # install app dependencies
+      - name: Install dependencies
+        run: |
+          poetry install --no-root --no-ansi --no-interaction
 
-    # Run pre-commit
-    - name: Run pre-commit
-      run: |
-        pre-commit run --all-files --show-diff-on-failure --verbose
+      # Run pre-commit
+      - name: Run pre-commit
+        run: |
+          poetry run pre-commit run --all-files --show-diff-on-failure --verbose
 
-    # run lint ( ruff, mypy, black and others )
-    - name: black, ruff and mypy
-      run: bash scripts/lint.sh
+      # run lint ( ruff, mypy, black and others )
+      - name: black, ruff and mypy
+        run: bash scripts/lint.sh
 
-    # run pytest with coverage
-    - name: pytest and coverage
-      run: poetry run tox
+      # run pytest with coverage
+      - name: pytest and coverage
+        run: poetry run tox
