@@ -58,7 +58,7 @@ jobs:
     # install app dependencies
     - name: Install dependencies
       run: |
-        poetry sync --no-root --no-ansi --no-interaction
+        poetry install --no-root --no-ansi --no-interaction
 
     # Run pre-commit
     - name: Run pre-commit
