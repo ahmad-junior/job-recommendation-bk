@@ -1,8 +1,10 @@
 import os
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt import views as jwt_views
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 import constants.response_messages as response_messages
@@ -10,6 +12,7 @@ import users.models as user_models
 from users.api import serializers as user_serializers
 
 
+@extend_schema(tags=["Users"])
 class AuthUserRegistrationView(APIView):
     """
     API view for registering a new user.
@@ -58,6 +61,7 @@ class AuthUserRegistrationView(APIView):
         return serializer.save(request=self.request)
 
 
+@extend_schema(tags=["Users"])
 class AuthUserLoginView(APIView):
     """
     API view for log in user.
@@ -115,6 +119,7 @@ class AuthUserLoginView(APIView):
         return response
 
 
+@extend_schema(tags=["Users"])
 class AuthUserLogoutView(APIView):
     """
     API view for logging out the user.
@@ -140,6 +145,7 @@ class AuthUserLogoutView(APIView):
         return response
 
 
+@extend_schema(tags=["Users"])
 class RequestOTPView(APIView):
     """
     API view for requesting OTP based on the user's email.
@@ -167,6 +173,7 @@ class RequestOTPView(APIView):
         return Response(otp_response, status=status.HTTP_200_OK)
 
 
+@extend_schema(tags=["Users"])
 class VerifyEmailView(APIView):
     """
     API view for verify user email.
@@ -193,6 +200,7 @@ class VerifyEmailView(APIView):
         return Response(response_messages.EMAIL_VERIFY_SUCCESS_MESSAGE, status=status.HTTP_200_OK)
 
 
+@extend_schema(tags=["Users"])
 class ForgetPasswordView(APIView):
     """
     API view for resetting forgotten passwords.
@@ -221,6 +229,7 @@ class ForgetPasswordView(APIView):
         )
 
 
+@extend_schema(tags=["Users"])
 class ChangePasswordView(APIView):
     """
     API view for changing the user's password.
@@ -247,3 +256,18 @@ class ChangePasswordView(APIView):
         return Response(
             response_messages.PASSWORD_CHANGE_SUCCESS_MESSAGE, status=status.HTTP_200_OK
         )
+
+
+@extend_schema(tags=["Users"])
+class CustomTokenObtainPairView(jwt_views.TokenObtainPairView):
+    pass
+
+
+@extend_schema(tags=["Users"])
+class CustomTokenRefreshView(jwt_views.TokenRefreshView):
+    pass
+
+
+@extend_schema(tags=["Users"])
+class CustomTokenVerifyView(jwt_views.TokenVerifyView):
+    pass
