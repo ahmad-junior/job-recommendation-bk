@@ -45,14 +45,14 @@ if settings.ENVIRONMENT in [
     EnvironmentChoices.DEVELOPMENT.value,
 ]:  # "pragma: no cover"
     urlpatterns += [
-        path("api/job-recommendation-system/schema/", SpectacularAPIView.as_view(), name="schema"),
+        path("docs/schema/", SpectacularAPIView.as_view(), name="schema"),
         path(
-            "api/job-recommendation-system/schema/swagger-ui/",
+            "docs/swagger-ui/",
             SpectacularSwaggerView.as_view(url_name="schema"),
             name="swagger-ui",
         ),
         path(
-            "api/job-recommendation-system/schema/redoc/",
+            "docs/redoc/",
             SpectacularRedocView.as_view(url_name="schema"),
             name="redoc",
         ),
