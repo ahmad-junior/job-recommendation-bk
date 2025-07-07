@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 import common.models as common_models
 import constants.choices as custom_choices
@@ -30,8 +31,16 @@ class Job(common_models.BaseModel):
     required_skills = models.TextField(null=True, blank=True)  # type: ignore
     expires_at = models.DateTimeField(null=True, blank=True)  # type: ignore
 
+    def is_expired(self):
+        return self.expires_at and self.expires_at < timezone.now()
+
     def __str__(self):
         return f"{self.title} at {self.offering_company} ({self.location})"
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Job"
+        verbose_name_plural = "Jobs"
 
 
 class JobApplication(common_models.BaseModel):
@@ -49,6 +58,9 @@ class JobApplication(common_models.BaseModel):
 
     class Meta:
         unique_together = ("job", "applicant")
+        ordering = ["-created_at"]
+        verbose_name = "Job Application"
+        verbose_name_plural = "Job Applications"
 
     def __str__(self):
         return f"{self.applicant.name} applied for {self.job.title} ({self.status})"
@@ -66,6 +78,9 @@ class BookmarkedJob(common_models.BaseModel):
 
     class Meta:
         unique_together = ("user", "job")
+        ordering = ["-created_at"]
+        verbose_name = "Bookmarked Job"
+        verbose_name_plural = "Bookmarked Jobs"
 
     def __str__(self):
         return f"{self.user.name} bookmarked {self.job.title} at {self.job.offering_company}"
