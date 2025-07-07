@@ -1,5 +1,4 @@
 from django.urls import path
-from rest_framework_simplejwt import views as jwt_views
 
 from users.api import viewsets as user_viewsets
 
@@ -7,17 +6,17 @@ urlpatterns = [
     # JWT Token Views
     path(
         "user/auth/token/obtain/",
-        jwt_views.TokenObtainPairView.as_view(),
+        user_viewsets.CustomTokenObtainPairView.as_view(),
         name="token_create",
     ),
     path(
         "user/auth/token/refresh/",
-        jwt_views.TokenRefreshView.as_view(),
+        user_viewsets.CustomTokenRefreshView.as_view(),
         name="token_refresh",
     ),
     path(
         "user/auth/token/verify/",
-        jwt_views.TokenVerifyView.as_view(),
+        user_viewsets.CustomTokenVerifyView.as_view(),
         name="token_verify",
     ),
     # Custom Users Auth
