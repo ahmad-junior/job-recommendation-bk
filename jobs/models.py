@@ -17,7 +17,7 @@ class Job(common_models.BaseModel):
         blank=True,
         related_name="posted_jobs",
         help_text="Admin who posted the job",
-    )
+    )  # type: ignore
 
     title = models.CharField(max_length=255)  # type: ignore
     offering_company = models.CharField(max_length=255)  # type: ignore
