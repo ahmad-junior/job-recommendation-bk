@@ -23,3 +23,17 @@ USER_STATUS_CHOICES = [
     ("banned", "Banned"),
     ("deleted", "Deleted"),
 ]
+
+JOB_TYPE_CHOICES = [
+    ("part_time", "Part time"),
+    ("full_time", "Full time"),
+    ("remote", "Remote"),
+    ("contract", "Contract"),
+]
+
+APPLICATION_STATUS_CHOICES = [
+    ("applied", "Applied"),
+    ("reviewed", "Reviewed"),
+    ("accepted", "Accepted"),
+    ("rejected", "Rejected"),
+]

@@ -27,3 +27,6 @@ poetry.lock
 
 # Raw Data
 /Raw Data
+
+# Resume Folder
+/resumes
