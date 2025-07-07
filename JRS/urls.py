@@ -33,10 +33,10 @@ def trigger_error(request):  # "pragma: no cover"
 
 
 urlpatterns = [
+    path("job-recommendation-system/admin/", admin.site.urls),
     path("api/", include(router_urlpatterns)),
-    path("api/job-recommendation-system/admin/", admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
-    path("api/users/sentry-debug/", trigger_error),
+    path("api/sentry-debug/", trigger_error),
 ]
 
 # Restrict access to schema according to Environment
