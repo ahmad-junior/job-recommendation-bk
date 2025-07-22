@@ -43,4 +43,9 @@ urlpatterns = [
         user_viewsets.AuthUserLogoutView.as_view(),
         name="logout",
     ),
+    path(
+        "user/me/",
+        user_viewsets.UserDetailsView.as_view(),
+        name="user-details",
+    ),
 ]

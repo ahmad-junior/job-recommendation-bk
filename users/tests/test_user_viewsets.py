@@ -32,6 +32,7 @@ class TestUserViewsets:
             "forget_password": reverse("forget-password"),
             "change_password": reverse("change-password"),
             "logout": reverse("logout"),
+            "user_details": reverse("user-details"),
         }
         self.default_password = "Valid@1234"
 
@@ -132,3 +133,8 @@ class TestUserViewsets:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.data == response_messages.PASSWORD_CHANGE_SUCCESS_MESSAGE
+
+    def test_user_details(self):
+        response = self.client.get(self.routes["user_details"])
+
+        assert response.status_code == status.HTTP_200_OK
