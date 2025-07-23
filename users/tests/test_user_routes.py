@@ -59,3 +59,8 @@ class TestUserRoutes:
         url = reverse("logout")
         response = client.post(url, {}, format="json")
         assert response.status_code != status.HTTP_404_NOT_FOUND
+
+    def test_user_details_route_exists(self, client):
+        url = reverse("user-details")
+        response = client.post(url, {}, format="json")
+        assert response.status_code != status.HTTP_404_NOT_FOUND

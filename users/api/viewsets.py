@@ -271,3 +271,34 @@ class CustomTokenRefreshView(jwt_views.TokenRefreshView):
 @extend_schema(tags=["Users"])
 class CustomTokenVerifyView(jwt_views.TokenVerifyView):
     pass
+
+
+@extend_schema(tags=["Users"])
+class UserDetailsView(APIView):
+    """
+    API view for user details.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        """
+        Retrieve user details.
+
+        Args:
+            request (Request): The HTTP GET request to retrieve user details.
+
+        Returns:
+            Response: JSON response with user details.
+        """
+        user = request.user
+
+        user_data = {
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "isAdmin": user.is_admin,
+        }
+
+        return Response(user_data, status=status.HTTP_200_OK)
