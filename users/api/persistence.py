@@ -66,6 +66,7 @@ class UserPersistence:
             last_name=validated_data["last_name"],
             password=validated_data["password"],
             gender=validated_data.get("gender", ""),
+            is_employer=validated_data.get("is_employer", False),
         )
 
     @staticmethod
