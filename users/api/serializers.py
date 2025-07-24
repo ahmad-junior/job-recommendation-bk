@@ -33,6 +33,7 @@ class RegisterSerializer(serializers.Serializer):
         ],
     )
     gender = serializers.ChoiceField(choices=custom_choices.GENDER_CHOICES, required=True)
+    is_employer = serializers.BooleanField(default=False, required=False)
 
     def validate_email(self, value):
         """Ensure email is unique."""

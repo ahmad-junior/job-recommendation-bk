@@ -298,7 +298,7 @@ class UserDetailsView(APIView):
             "id": user.id,
             "email": user.email,
             "name": user.name,
-            "isAdmin": user.is_admin,
+            "isAdmin": user.is_employer,
         }
 
         return Response(user_data, status=status.HTTP_200_OK)
