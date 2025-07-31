@@ -21,6 +21,7 @@ class TestUserSerializers:
     @pytest.fixture(autouse=True)
     def setup(self):
         self.default_password = "Valid@1234"
+        self.not_registered_user = "notregister@test.com"
         self.user = user_factories.UserFactory.create(
             is_admin=False, is_verified=True, status="active"
         )
@@ -92,6 +93,21 @@ class TestUserSerializers:
             assert serializer.is_valid(), serializer.errors
             assert serializer.validated_data["access"] == "access_token"
             assert serializer.validated_data["refresh"] == "refresh_token"
+
+    def test_login_serializer_user_not_found(self):
+        with ExitStack() as stack:
+            stack.enter_context(
+                patch("users.api.persistence.UserPersistence.get_user_by_email", return_value=None)
+            )
+
+            serializer = user_serializers.UserLoginSerializer(
+                data={"email": self.not_registered_user, "password": self.default_password}
+            )
+
+            with pytest.raises(PermissionDenied) as exc:
+                serializer.is_valid(raise_exception=True)
+
+            assert str(exc.value.detail) == response_messages.INVALID_CREDENTIALS_MESSAGE
 
     def test_login_serializer_inactive_user(self):
         self.user.status = "inactive"
