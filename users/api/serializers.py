@@ -70,6 +70,9 @@ class UserLoginSerializer(serializers.Serializer):
 
         user = cast(user_models.User, user_persistence.UserPersistence.get_user_by_email(email))
 
+        if not user:
+            raise PermissionDenied(response_messages.INVALID_CREDENTIALS_MESSAGE)
+
         user_persistence.UserPersistence.check_lockout(user)
 
         if not user.check_password(password):
