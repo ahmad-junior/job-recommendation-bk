@@ -75,5 +75,8 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for guidelines.
 ## Dependencies Update Guide
 See [Dependencies Update](docs/dependencies_upgrade.md) for guidelines.
 
+## License
+This project is licensed under the [MIT License](LICENSE).
+
 [build-status-image]: https://github.com/ahmad-junior/job-recommendation-bk/actions/workflows/pull_requests_actions.yaml/badge.svg
 [build-status]: https://github.com/ahmad-junior/job-recommendation-bk/actions/workflows/pull_requests_actions.yaml

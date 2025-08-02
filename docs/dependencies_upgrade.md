@@ -20,6 +20,11 @@ This article explains how to keep backend and API dependencies up to date for an
 - Execute the following command to install the upgraded libraries:
 
     ```bash
+    poetry sync --no-root
+    ```
+
+    or use the following command, but it's deprecated:
+    ```bash
     poetry install --sync --no-root
     ```
 
@@ -75,6 +80,11 @@ This article explains how to keep backend and API dependencies up to date for an
 - Execute the following command to install the upgraded libraries:
 
     ```bash
+    poetry sync --no-root
+    ```
+
+    or use the following command, but it's deprecated:
+    ```bash
     poetry install --sync --no-root
     ```
 
@@ -119,3 +129,17 @@ This article explains how to keep backend and API dependencies up to date for an
     ```bash
     @dependabot squash and merge
     ```
+
+#### 12. Pro Tip!
+> If you don't want to dependabot as author of the commit, you can do all the stuff manually,
+> and then squash the commit with your name as author.
+> This is useful if you want to keep the commit history clean and avoid cluttering it with automated commits.
+
+#### 13. Dependency Updates
+
+> The following tools are useful for managing and updating dependencies automatically:
+
+| Tool         | Purpose                     | Location |
+|--------------|-----------------------------|----------|
+| Dependabot   | Updates pip dependencies    | [.github/dependabot.yml](.github/dependabot.yml) |
+| Pre-commit   | Updates hook versions       | [.github/workflows/pre-commit-autoupdate.yml](.github/workflows/pre-commit-autoupdate.yml) |
