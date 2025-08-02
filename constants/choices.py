@@ -37,3 +37,11 @@ APPLICATION_STATUS_CHOICES = [
     ("accepted", "Accepted"),
     ("rejected", "Rejected"),
 ]
+
+NOTIFICATION_TYPE_CHOICES = [
+    ("info", "Information"),
+    ("success", "Success"),
+    ("warning", "Warning"),
+    ("error", "Error"),
+    ("action", "Action Required"),
+]
