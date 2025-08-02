@@ -24,4 +24,4 @@ jobs:
           commit-message: "[BUILD](chore): Update pre-commit hooks"
           body: This PR automatically updates the pre-commit hooks to their latest versions.
           labels: dependencies, pre-commit, auto-update
-        assignees: ahmad-junior
+          assignees: ahmad-junior
