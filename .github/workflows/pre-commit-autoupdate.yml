@@ -21,5 +21,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: update/pre-commit-hooks
           title: Update pre-commit hooks
-          commit-message: "Update pre-commit hooks."
-          body: Update versions of pre-commit hooks to latest version.
+          commit-message: "[BUILD](chore): Update pre-commit hooks"
+          body: This PR automatically updates the pre-commit hooks to their latest versions.
+          labels: dependencies, pre-commit, auto-update
+        assignees: ahmad-junior
