@@ -17,6 +17,7 @@ python-dotenv = "1.1.1"
 drf-spectacular = "0.28.0"
 psycopg2 = "2.9.10"
 sentry-sdk = "2.34.1"
+django-filter = "25.1"
 
 [tool.poetry.group.dev.dependencies]
 pre-commit = "4.2.0"
@@ -87,7 +88,7 @@ module = [
     "rest_framework.*",
     "djangorestframework.*",
     "lxml.*",
-    "requests.*",
+    "django_filters.*",
 ]
 ignore_missing_imports = true
 
