@@ -20,4 +20,4 @@ class LogPersistence:
         """
         Fetch recent logs for admin/debugging.
         """
-        return log_models.RequestLog.objects.all().order_by("-created_at")
+        return list(log_models.RequestLog.objects.all().order_by("-created_at"))
