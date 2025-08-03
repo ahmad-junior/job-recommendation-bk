@@ -1,5 +1,7 @@
 from typing import Any, Dict, Optional
 
+from django.db.models import QuerySet
+
 import logs.api.serializers as log_serializers
 import logs.models as log_models
 
@@ -16,8 +18,8 @@ class LogPersistence:
         return None
 
     @staticmethod
-    def get_logs() -> list[log_models.RequestLog]:
+    def get_logs() -> QuerySet[log_models.RequestLog]:
         """
         Fetch recent logs for admin/debugging.
         """
-        return list(log_models.RequestLog.objects.all().order_by("-created_at"))
+        return log_models.RequestLog.objects.all().order_by("-created_at")
