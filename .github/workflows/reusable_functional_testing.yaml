@@ -9,7 +9,7 @@ jobs:
     name: Functional Testing
     runs-on: ${{matrix.platform}}
     env:
-      poetry_version: 2.0.1
+      poetry_version: 2.1.2
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: test_db
       DB_USER: postgres
@@ -57,7 +57,7 @@ jobs:
       # install app dependencies
       - name: Install dependencies
         run: |
-          poetry install --no-root --no-ansi --no-interaction
+          poetry sync --no-root --no-ansi --no-interaction
 
       # Run pre-commit
       - name: Run pre-commit
