@@ -54,6 +54,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # Virtual Env Enable
+      - name: Enable Virtual Environment
+        run: |
+          poetry env use python${{ matrix.python-version }}
+
       # install app dependencies
       - name: Install dependencies
         run: |
