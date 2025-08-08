@@ -28,6 +28,25 @@ jobs:
       - name: checkout package
         uses: actions/checkout@v4
 
+      # set python and cache poetry packages
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # install poetry in the system
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          version: ${{ env.poetry_version }}
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+
+      # Virtual Env Enable
+      - name: Enable Virtual Environment
+        run: |
+          poetry env use python${{ matrix.python-version }}
+
       # setup PostgreSQL
       - name: Set up PostgreSQL
         run: |
@@ -41,23 +60,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y redis-server
           sudo service redis-server start
-
-      # install poetry in the system
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
-        with:
-          version: ${{ env.poetry_version }}
-
-      # set python and cache poetry packages
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      # Virtual Env Enable
-      - name: Enable Virtual Environment
-        run: |
-          poetry env use python${{ matrix.python-version }}
 
       # install app dependencies
       - name: Install dependencies
