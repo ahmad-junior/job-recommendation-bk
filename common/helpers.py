@@ -1,3 +1,4 @@
+import json
 from typing import Optional
 
 from django.http import HttpRequest, HttpResponse
@@ -17,17 +18,31 @@ class HelperMethods:
         return request.META.get("REMOTE_ADDR")
 
     @staticmethod
-    def get_request_body(request: HttpRequest) -> Optional[str] | None:
+    def get_request_body(request: HttpRequest, max_length: int = 10000) -> Optional[str]:
         """
-        Decode request body if method is in CONST_WARN_REQUEST_METHODS.
+        Safely decode the request body if method is in CONST_WARN_REQUEST_METHODS.
+        Uses a stored copy (_body_copy) if available.
+        Truncates to `max_length` characters.
         """
+        if request.method not in const_helpers.CONST_WARN_REQUEST_METHODS:
+            return ""
 
-        if request.method in const_helpers.CONST_WARN_REQUEST_METHODS:
-            try:
-                return request.body.decode("utf-8")
-            except Exception:
-                return None
-        return None
+        try:
+            raw_body = getattr(request, "_body_copy", None)
+
+            if raw_body is None:
+                return ""
+
+            if request.content_type and "application/json" in request.content_type:
+                body = raw_body.decode("utf-8") if isinstance(raw_body, bytes) else str(raw_body)
+            elif request.POST:
+                body = json.dumps(dict(request.POST))
+            else:
+                body = raw_body.decode("utf-8") if isinstance(raw_body, bytes) else str(raw_body)
+
+            return body[:max_length]
+        except Exception:
+            return "Could not read request body"
 
     @staticmethod
     def get_response_body(response: HttpResponse, max_length: int = 10000) -> Optional[str] | None:
