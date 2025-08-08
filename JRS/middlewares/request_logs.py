@@ -11,6 +11,12 @@ class RequestLoggingMiddleware(MiddlewareMixin):
     def process_request(self, request):
         request._start_time = time.time()
 
+        if request.method in const_helpers.CONST_WARN_REQUEST_METHODS:
+            try:
+                request._body_copy = request.body
+            except Exception:
+                request._body_copy = None
+
     def process_response(self, request, response):
 
         if request.method in const_helpers.CONST_SAFE_REQUEST_METHODS:
@@ -31,8 +37,8 @@ class RequestLoggingMiddleware(MiddlewareMixin):
                 "user": user.id if user and user.is_authenticated else None,
                 "ip_address": helper_methods.HelperMethods.get_client_ip(request),
                 "method": request.method,
-                "path": request.get_full_path(),
-                "endpoint": request.path_info,
+                "path": request.build_absolute_uri(),
+                "endpoint": request.path,
                 "query_params": dict(request.GET),
                 "request_body": (
                     helper_methods.HelperMethods.get_request_body(request)
