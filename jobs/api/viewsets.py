@@ -1,0 +1,158 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import filters, viewsets
+from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+import jobs.api.serializers as job_serializers
+from jobs.models import BookmarkedJob, Job, JobApplication
+
+
+class BaseJobViewSet(viewsets.ModelViewSet):
+    """
+    Base ViewSet for all job-related models.
+
+    Features:
+    - JWT-based authentication.
+    - Only access to authenticated users.
+    - Enables search, ordering, and filtering support.
+    - Sets default ordering by `-created_at`.
+
+    Methods:
+    - get_serializer_context: Adds `request` to serializer context.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
+    ordering = ["-created_at"]
+    search_fields: list[str] = []
+
+    def get_serializer_context(self):
+        """
+        Adds request context to the serializer.
+
+        Returns:
+        - dict: Context dictionary.
+        """
+        context = super().get_serializer_context()
+        context["request"] = self.request
+        return context
+
+
+@extend_schema(
+    tags=["Jobs"],
+    summary="Job Listings and Management",
+    description="""
+    ViewSet for creating, retrieving, updating, and deleting Job postings.
+
+    - Supports filtering, searching, and ordering.
+    - Only authenticated users may create or modify jobs.
+    - Unauthenticated users have read-only access.
+    """,
+    parameters=[
+        OpenApiParameter(
+            name="search",
+            description="Search by job title, company, location",
+            required=False,
+            type=str,
+        ),
+        OpenApiParameter(
+            name="ordering",
+            description="Order by fields like created_at, salary_min",
+            required=False,
+            type=str,
+        ),
+    ],
+)
+class JobViewSet(BaseJobViewSet):
+    """
+    ViewSet for managing job postings.
+
+    Attributes:
+    - serializer_class: JobSerializer
+    - queryset: All Job objects
+    """
+
+    queryset = Job.objects.all()
+    serializer_class = job_serializers.JobSerializer
+    search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
+    ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
+
+
+@extend_schema(
+    tags=["Jobs Application"],
+    summary="Job Application Endpoints",
+    description="""
+    Manage job applications submitted by users.
+
+    - Allows creation and management of job applications.
+    - Supports filtering by applicant, job, and status.
+    - Only authenticated users may apply.
+    """,
+    parameters=[
+        OpenApiParameter(
+            name="search",
+            description="Search by job title or applicant email",
+            required=False,
+            type=str,
+        ),
+        OpenApiParameter(
+            name="ordering", description="Order by created_at or status", required=False, type=str
+        ),
+    ],
+)
+class JobApplicationViewSet(BaseJobViewSet):
+    """
+    ViewSet for handling job applications.
+
+    Attributes:
+    - serializer_class: JobApplicationSerializer
+    - queryset: All JobApplication objects
+    """
+
+    queryset = JobApplication.objects.all()
+    serializer_class = job_serializers.JobApplicationSerializer
+    search_fields: list[str] = ["job__title", "applicant__email", "status"]
+    ordering_fields: list[str] = ["created_at", "status"]
+
+
+@extend_schema(
+    tags=["Bookmark Management"],
+    summary="Bookmark Management for Jobs",
+    description="""
+    Manage jobs bookmarked by users.
+
+    - Users can bookmark jobs for later.
+    - Supports filtering and searching.
+    - Only authenticated users may create bookmarks.
+    """,
+    parameters=[
+        OpenApiParameter(
+            name="search", description="Search by job title or company", required=False, type=str
+        ),
+        OpenApiParameter(
+            name="ordering", description="Order by created_at", required=False, type=str
+        ),
+    ],
+)
+class BookmarkedJobViewSet(BaseJobViewSet):
+    """
+    ViewSet for handling bookmarked jobs.
+
+    Allowed Methods:
+    - GET: List and retrieve bookmarked jobs
+    - POST: Bookmark a new job
+    - DELETE: Remove a bookmarked job
+
+    Disallowed Methods:
+    - PUT, PATCH: Not supported for bookmarked jobs
+    """
+
+    http_method_names = ["get", "post", "delete"]
+
+    queryset = BookmarkedJob.objects.all()
+    serializer_class = job_serializers.BookmarkedJobSerializer
+    search_fields: list[str] = ["user__email", "job__title", "job__offering_company"]
+    ordering_fields: list[str] = ["created_at"]
