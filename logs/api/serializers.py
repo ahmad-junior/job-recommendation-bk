@@ -1,9 +1,13 @@
 from rest_framework import serializers
 
 import logs.models as log_models
+import users.api.serializers as user_serializers
 
 
 class RequestLogSerializer(serializers.ModelSerializer):
+
+    user = user_serializers.UserBriefSerializer(read_only=True)
+
     class Meta:
         model = log_models.RequestLog
         fields = "__all__"
