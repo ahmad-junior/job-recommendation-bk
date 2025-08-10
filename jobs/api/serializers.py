@@ -7,6 +7,8 @@ import users.api.serializers as user_serializers
 class JobSerializer(serializers.ModelSerializer):
     is_expired = serializers.SerializerMethodField()
     is_admin = serializers.SerializerMethodField()
+    is_favorite = serializers.SerializerMethodField()
+    bookmark_id = serializers.SerializerMethodField()
 
     admin = user_serializers.UserBriefSerializer(read_only=True)
 
@@ -23,6 +25,21 @@ class JobSerializer(serializers.ModelSerializer):
         if request and hasattr(request, "user"):
             return obj.admin_id == request.user.id
         return False
+
+    def get_is_favorite(self, obj):
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            return job_models.BookmarkedJob.objects.filter(user=request.user, job=obj).exists()
+        return False
+
+    def get_bookmark_id(self, obj):
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            bookmarked_job = job_models.BookmarkedJob.objects.filter(
+                user=request.user, job=obj
+            ).first()
+            return bookmarked_job.id if bookmarked_job else None
+        return None
 
     def create(self, validated_data):
         """
