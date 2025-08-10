@@ -274,3 +274,9 @@ class TokenResponseSerializer(serializers.Serializer):
     name = serializers.CharField()
     access = serializers.CharField()
     refresh = serializers.CharField()
+
+
+class UserBriefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.User
+        fields = ["id", "first_name", "last_name", "email"]
