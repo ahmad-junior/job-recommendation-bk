@@ -26,9 +26,8 @@ class BaseJobViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
-    ordering_fields = "__all__"
     ordering = ["-created_at"]
-    search_fields = []
+    search_fields: list[str] = []
 
     def get_serializer_context(self):
         """
@@ -78,8 +77,8 @@ class JobViewSet(BaseJobViewSet):
 
     queryset = Job.objects.all()
     serializer_class = job_serializers.JobSerializer
-    search_fields = ["title", "offering_company", "location", "job_type"]
-    ordering_fields = ["created_at", "salary_min", "salary_max", "title"]
+    search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
+    ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
 
 
 @extend_schema(
@@ -115,8 +114,8 @@ class JobApplicationViewSet(BaseJobViewSet):
 
     queryset = JobApplication.objects.all()
     serializer_class = job_serializers.JobApplicationSerializer
-    search_fields = ["job__title", "applicant__email", "status"]
-    ordering_fields = ["created_at", "status"]
+    search_fields: list[str] = ["job__title", "applicant__email", "status"]
+    ordering_fields: list[str] = ["created_at", "status"]
 
 
 @extend_schema(
@@ -155,5 +154,5 @@ class BookmarkedJobViewSet(BaseJobViewSet):
 
     queryset = BookmarkedJob.objects.all()
     serializer_class = job_serializers.BookmarkedJobSerializer
-    search_fields = ["user__email", "job__title", "job__offering_company"]
-    ordering_fields = ["created_at"]
+    search_fields: list[str] = ["user__email", "job__title", "job__offering_company"]
+    ordering_fields: list[str] = ["created_at"]
