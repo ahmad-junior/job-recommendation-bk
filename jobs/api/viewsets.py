@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 import jobs.api.serializers as job_serializers
-from jobs.models import BookmarkedJob, Job, JobApplication
+import jobs.models as job_models
 
 
 class BaseJobViewSet(viewsets.ModelViewSet):
@@ -75,7 +75,7 @@ class JobViewSet(BaseJobViewSet):
     - queryset: All Job objects
     """
 
-    queryset = Job.objects.all()
+    queryset = job_models.Job.objects.all()
     serializer_class = job_serializers.JobSerializer
     search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
     ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
@@ -112,7 +112,7 @@ class JobApplicationViewSet(BaseJobViewSet):
     - queryset: All JobApplication objects
     """
 
-    queryset = JobApplication.objects.all()
+    queryset = job_models.JobApplication.objects.all()
     serializer_class = job_serializers.JobApplicationSerializer
     search_fields: list[str] = ["job__title", "applicant__email", "status"]
     ordering_fields: list[str] = ["created_at", "status"]
@@ -152,7 +152,12 @@ class BookmarkedJobViewSet(BaseJobViewSet):
 
     http_method_names = ["get", "post", "delete"]
 
-    queryset = BookmarkedJob.objects.all()
     serializer_class = job_serializers.BookmarkedJobSerializer
     search_fields: list[str] = ["user__email", "job__title", "job__offering_company"]
     ordering_fields: list[str] = ["created_at"]
+
+    def get_queryset(self):
+        """
+        Return only the bookmarked jobs of the authenticated user.
+        """
+        return job_models.BookmarkedJob.objects.filter(user=self.request.user)
