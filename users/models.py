@@ -22,6 +22,8 @@ class User(common_models.BaseModel, AbstractUser):
         default=custom_choices.USER_STATUS_CHOICES[0][0],
     )  # type: ignore
     is_admin = models.BooleanField(default=False)  # type: ignore
+    profile_picture = models.TextField(null=True, blank=True)  # type: ignore
+    token_version = models.PositiveIntegerField(default=0)  # type: ignore
     last_login_time = models.DateTimeField(auto_now=True)  # type: ignore
     login_attempts = models.PositiveIntegerField(default=0)  # type: ignore
     lockout_until = models.DateTimeField(null=True, blank=True)  # type: ignore

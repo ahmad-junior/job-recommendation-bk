@@ -29,6 +29,8 @@ JOB_TYPE_CHOICES = [
     ("full_time", "Full time"),
     ("remote", "Remote"),
     ("contract", "Contract"),
+    ("internship", "Internship"),
+    ("temporary", "Temporary"),
 ]
 
 APPLICATION_STATUS_CHOICES = [
