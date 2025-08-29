@@ -95,7 +95,8 @@ class AuthUserLoginView(APIView):
         response_data = {
             "id": validated_data.get("id"),
             "name": validated_data.get("name"),
-            "isAdmin": validated_data.get("isAdmin", False),
+            "isEmployer": validated_data.get("isEmployer", False),
+            "isJobSeeker": validated_data.get("isJobSeeker", False),
         }
 
         response = Response(response_data, status=status.HTTP_200_OK)
@@ -332,12 +333,14 @@ class UserViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
-    queryset = user_models.User.objects.all()
     serializer_class = user_serializers.UserSerializer
 
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["email", "first_name", "last_name", "contact_number"]
     ordering_fields = ["created_at"]
+
+    def get_queryset(self):
+        return user_models.User.objects.filter(is_staff=False, is_superuser=False)
 
 
 @extend_schema(
