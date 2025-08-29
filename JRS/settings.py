@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "jobs",
     "logs",
     "notifications",
+    "stats",
 ]
 
 MIDDLEWARE = [
