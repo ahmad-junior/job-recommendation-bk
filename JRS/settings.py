@@ -63,11 +63,11 @@ INSTALLED_APPS = [
     "users",
     "jobs",
     "logs",
+    "notifications",
 ]
 
 MIDDLEWARE = [
     "JRS.middlewares.cookies.JWTAuthCookieMiddleware",
-    "JRS.middlewares.request_logs.RequestLoggingMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -76,6 +76,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "JRS.middlewares.request_logs.RequestLoggingMiddleware",
 ]
 
 ROOT_URLCONF = "JRS.urls"
@@ -158,6 +159,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = "static/"
+
+# Media Files --- User Resumes Files
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
