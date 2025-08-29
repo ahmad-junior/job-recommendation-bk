@@ -1,8 +1,28 @@
+import os
+import time
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.text import slugify
 
 import common.models as common_models
 import constants.choices as custom_choices
+
+
+def user_resume_upload_path(instance: "Profile", filename: str) -> str:
+    """
+    Generate a unique upload path for user resumes.
+
+    Path format:
+        resumes/<username>_resume_<timestamp>_<uuid>.<ext>
+    """
+    ext = filename.split(".")[-1].lower()
+    username = slugify(instance.user.username)
+    timestamp = int(time.time())
+    unique_id = uuid.uuid4().hex[:8]
+    new_filename = f"{username}_resume_{timestamp}_{unique_id}.{ext}"
+    return os.path.join("resumes", new_filename)
 
 
 class User(common_models.BaseModel, AbstractUser):
@@ -121,8 +141,9 @@ class Language(common_models.BaseModel):
 
 
 class Profile(common_models.BaseModel):
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")  # type: ignore
-    resume = models.FileField(upload_to="resumes/", null=True, blank=True)  # type: ignore
+    resume = models.FileField(upload_to=user_resume_upload_path, null=True, blank=True)  # type: ignore
     portfolio_url = models.URLField(null=True, blank=True)  # type: ignore
     linkedin_url = models.URLField(null=True, blank=True)  # type: ignore
     github_url = models.URLField(null=True, blank=True)  # type: ignore
@@ -135,3 +156,13 @@ class Profile(common_models.BaseModel):
     class Meta:
         verbose_name = "Profile"
         verbose_name_plural = "Profiles"
+
+    def save(self, *args, **kwargs):
+        try:
+            this = Profile.objects.get(pk=self.pk)
+            if this.resume != self.resume and this.resume:
+                if os.path.isfile(this.resume.path):
+                    os.remove(this.resume.path)
+        except Profile.DoesNotExist:
+            pass
+        super().save(*args, **kwargs)

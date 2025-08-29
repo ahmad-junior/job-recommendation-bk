@@ -1,3 +1,4 @@
+import os
 from typing import Any, Dict, cast
 
 from django.contrib.auth.hashers import make_password
@@ -9,6 +10,7 @@ import common.exceptions as custom_exceptions
 import constants.choices as custom_choices
 import constants.regex as custom_regex
 import constants.response_messages as response_messages
+import constants.utils as const_utils
 import users.api.persistence as user_persistence
 import users.helpers.otp_manager as otp_manager
 import users.models as user_models
@@ -34,6 +36,7 @@ class RegisterSerializer(serializers.Serializer):
     )
     gender = serializers.ChoiceField(choices=custom_choices.GENDER_CHOICES, required=True)
     is_employer = serializers.BooleanField(default=False, required=False)
+    is_job_seeker = serializers.BooleanField(default=False, required=False)
 
     def validate_email(self, value):
         """Ensure email is unique."""
@@ -280,3 +283,97 @@ class UserBriefSerializer(serializers.ModelSerializer):
     class Meta:
         model = user_models.User
         fields = ["id", "first_name", "last_name", "email"]
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.User
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "contact_number",
+            "gender",
+            "is_verified",
+            "status",
+            "profile_picture",
+            "is_job_seeker",
+            "is_employer",
+            "about",
+            "current_job_title",
+            "country",
+            "city",
+            "current_salary",
+            "expected_salary",
+        ]
+        read_only_fields = ["id"]
+
+
+class SkillSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.Skill
+        fields = ["id", "user", "name", "level"]
+        read_only_fields = ["id", "user"]
+
+
+class EducationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.Education
+        fields = ["id", "user", "institution", "degree", "field_of_study", "start_date", "end_date"]
+        read_only_fields = ["id", "user"]
+
+
+class ExperienceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.Experience
+        fields = [
+            "id",
+            "user",
+            "job_title",
+            "company",
+            "start_date",
+            "end_date",
+            "currently_working",
+            "description",
+        ]
+        read_only_fields = ["id", "user"]
+
+
+class LanguageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.Language
+        fields = ["id", "user", "name", "proficiency"]
+        read_only_fields = ["id", "user"]
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user_models.Profile
+        fields = [
+            "id",
+            "user",
+            "resume",
+            "portfolio_url",
+            "linkedin_url",
+            "github_url",
+            "facebook_url",
+            "twitter_url",
+        ]
+        read_only_fields = ["id", "user"]
+
+    def validate_resume(self, value):
+
+        if not value:
+            return value
+
+        if value.size > const_utils.RESUME_ALLOWED_SIZE:
+            raise serializers.ValidationError(
+                f"Resume file size should not exceed {const_utils.RESUME_ALLOWED_SIZE // (1024 * 1024)}MB."
+            )
+
+        ext = os.path.splitext(value.name)[1].lower()
+        if ext not in const_utils.RESUME_ALLOWED_EXTENSIONS:
+            raise serializers.ValidationError("Only .pdf, .doc, or .docx files are allowed.")
+
+        return value

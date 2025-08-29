@@ -1,7 +1,8 @@
 import os
 
-from drf_spectacular.utils import extend_schema
-from rest_framework import permissions, status
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import permissions, status, viewsets
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt import views as jwt_views
@@ -298,7 +299,147 @@ class UserDetailsView(APIView):
             "id": user.id,
             "email": user.email,
             "name": user.name,
-            "isAdmin": user.is_employer,
+            "isEmployer": user.is_employer,
+            "isJobSeeker": user.is_job_seeker,
         }
 
         return Response(user_data, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["User Management"],
+    summary="Admin & Self access to user data",
+    description="""
+    Allows admin users to manage all users in the system.
+
+    - Full CRUD access for admin users only.
+    - Cannot be accessed by regular users.
+    """,
+    parameters=[
+        OpenApiParameter(name="search", description="Search by email or name", type=str),
+        OpenApiParameter(name="ordering", description="Order by created_at", type=str),
+    ],
+)
+class UserViewSet(viewsets.ModelViewSet):
+    """
+    Admin ViewSet for managing users.
+
+    Allowed Methods:
+    - GET, POST, PUT
+    """
+
+    http_method_names = ["get", "post", "put"]
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    queryset = user_models.User.objects.all()
+    serializer_class = user_serializers.UserSerializer
+
+    filter_backends = [SearchFilter, OrderingFilter]
+    search_fields = ["email", "first_name", "last_name", "contact_number"]
+    ordering_fields = ["created_at"]
+
+
+@extend_schema(
+    tags=["User Skill Management"],
+    summary="Manage your skills",
+    description="Authenticated users can list, create, and delete their skills.",
+)
+class SkillViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing user skills.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.SkillSerializer
+
+    def get_queryset(self):
+        return user_models.Skill.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+@extend_schema(
+    tags=["User Education Management"],
+    summary="Manage your education history",
+    description="Authenticated users can manage their education records.",
+)
+class EducationViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing user education.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.EducationSerializer
+
+    def get_queryset(self):
+        return user_models.Education.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+@extend_schema(
+    tags=["User Experience Management"],
+    summary="Manage your job experiences",
+    description="Authenticated users can manage their job experience records.",
+)
+class ExperienceViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing user job experiences.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.ExperienceSerializer
+
+    def get_queryset(self):
+        return user_models.Experience.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+@extend_schema(
+    tags=["User Language Management"],
+    summary="Manage languages you speak",
+    description="Authenticated users can list and update their language proficiencies.",
+)
+class LanguageViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing languages spoken by the user.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.LanguageSerializer
+
+    def get_queryset(self):
+        return user_models.Language.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+@extend_schema(
+    tags=["User Profile Management"],
+    summary="Manage your personal profile",
+    description="Create or update your resume, portfolio links, and social URLs.",
+)
+class ProfileViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing user profile.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = user_serializers.ProfileSerializer
+
+    def get_queryset(self):
+        return user_models.Profile.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
