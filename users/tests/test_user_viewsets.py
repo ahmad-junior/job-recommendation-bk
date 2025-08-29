@@ -51,7 +51,8 @@ class TestUserViewsets:
         assert response.status_code == status.HTTP_200_OK
         assert "name" in response.data
         assert "id" in response.data
-        assert "isAdmin" in response.data
+        assert "isEmployer" in response.data
+        assert "isJobSeeker" in response.data
 
     def test_logout_user(self):
         response = self.client.post(self.routes["logout"], format="json")
