@@ -107,15 +107,25 @@ class JobApplicationViewSet(BaseJobViewSet):
     """
     ViewSet for handling job applications.
 
-    Attributes:
-    - serializer_class: JobApplicationSerializer
-    - queryset: All JobApplication objects
+    - Admins can filter by job ID using query param (?job=1).
+    - Regular users can only see their own applications.
     """
 
     queryset = job_models.JobApplication.objects.all()
     serializer_class = job_serializers.JobApplicationSerializer
-    search_fields: list[str] = ["job__title", "applicant__email", "status"]
+    search_fields: list[str] = ["job__title", "applicant__id", "status"]
     ordering_fields: list[str] = ["created_at", "status"]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        if user.is_employer:
+            job_id = self.request.query_params.get("job")
+            if job_id:
+                return job_models.JobApplication.objects.filter(job_id=job_id)
+            return job_models.JobApplication.objects.all()
+
+        return job_models.JobApplication.objects.filter(applicant=user)
 
 
 @extend_schema(

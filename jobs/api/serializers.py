@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 
 import jobs.models as job_models
 import users.api.serializers as user_serializers
@@ -8,6 +9,7 @@ class JobSerializer(serializers.ModelSerializer):
     is_expired = serializers.SerializerMethodField()
     is_admin = serializers.SerializerMethodField()
     is_favorite = serializers.SerializerMethodField()
+    is_applied = serializers.SerializerMethodField()
     bookmark_id = serializers.SerializerMethodField()
 
     admin = user_serializers.UserBriefSerializer(read_only=True)
@@ -32,6 +34,14 @@ class JobSerializer(serializers.ModelSerializer):
             return job_models.BookmarkedJob.objects.filter(user=request.user, job=obj).exists()
         return False
 
+    def get_is_applied(self, obj):
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            return job_models.JobApplication.objects.filter(
+                applicant=request.user, job=obj
+            ).exists()
+        return False
+
     def get_bookmark_id(self, obj):
         request = self.context.get("request")
         if request and hasattr(request, "user"):
@@ -54,11 +64,40 @@ class JobSerializer(serializers.ModelSerializer):
 class JobApplicationSerializer(serializers.ModelSerializer):
     applicant_name = serializers.CharField(source="applicant.name", read_only=True)
     job_title = serializers.CharField(source="job.title", read_only=True)
+    offering_company = serializers.CharField(source="job.offering_company", read_only=True)
 
     class Meta:
         model = job_models.JobApplication
-        fields = "__all__"
-        read_only_fields = ["created_at", "applicant_name", "job_title"]
+        fields = [
+            "id",
+            "applicant_name",
+            "job_title",
+            "status",
+            "resume",
+            "cover_letter",
+            "offering_company",
+            "created_at",
+            "updated_at",
+            "job",
+        ]
+        read_only_fields = ["created_at", "updated_at", "applicant_name", "job_title"]
+
+    def create(self, validated_data):
+        """
+        Automatically assign the current user as applicant on job application creation.
+        Raises a ValidationError if the application already exists.
+        """
+        request = self.context.get("request")
+        user = request.user if request and hasattr(request, "user") else None
+        job = validated_data.get("job")
+
+        if user and job:
+            if job_models.JobApplication.objects.filter(applicant=user, job=job).exists():
+                raise ValidationError({"detail": "You have already applied for this job."})
+
+            validated_data["applicant"] = user
+
+        return super().create(validated_data)
 
 
 class BookmarkedJobSerializer(serializers.ModelSerializer):

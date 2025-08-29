@@ -1,0 +1,2 @@
+RESUME_ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"]
+RESUME_ALLOWED_SIZE = 2 * 1024 * 1024
