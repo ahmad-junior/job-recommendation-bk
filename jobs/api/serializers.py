@@ -1,6 +1,9 @@
+import os
+
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
+import constants.utils as const_utils
 import jobs.models as job_models
 import users.api.serializers as user_serializers
 
@@ -81,6 +84,22 @@ class JobApplicationSerializer(serializers.ModelSerializer):
             "job",
         ]
         read_only_fields = ["created_at", "updated_at", "applicant_name", "job_title"]
+
+    def validate_resume(self, value):
+
+        if not value:
+            return value
+
+        if value.size > const_utils.RESUME_ALLOWED_SIZE:
+            raise serializers.ValidationError(
+                f"Resume file size should not exceed {const_utils.RESUME_ALLOWED_SIZE // (1024 * 1024)}MB."
+            )
+
+        ext = os.path.splitext(value.name)[1].lower()
+        if ext not in const_utils.RESUME_ALLOWED_EXTENSIONS:
+            raise serializers.ValidationError("Only .pdf, .doc, or .docx files are allowed.")
+
+        return value
 
     def create(self, validated_data):
         """
