@@ -198,16 +198,16 @@ class DashboardStatsAPIView(APIView):
             stats.append(
                 {
                     "date": day,
-                    "users": user_models.User.objects.filter(date_joined__date__lte=day).count(),
+                    "users": user_models.User.objects.filter(created_at__date=day).count(),
                     "verifiedUsers": user_models.User.objects.filter(
-                        is_verified=True, date_joined__date__lte=day
+                        is_verified=True, created_at__date=day
                     ).count(),
-                    "jobsPosted": job_models.Job.objects.filter(created_at__date__lte=day).count(),
+                    "jobsPosted": job_models.Job.objects.filter(created_at__date=day).count(),
                     "activeJobs": job_models.Job.objects.filter(
-                        is_active=True, created_at__date__lte=day
+                        is_active=True, created_at__date=day
                     ).count(),
                     "applications": job_models.JobApplication.objects.filter(
-                        created_at__date__lte=day
+                        created_at__date=day
                     ).count(),
                 }
             )
