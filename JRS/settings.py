@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "logs",
     "notifications",
     "stats",
+    "job_recommender",
 ]
 
 MIDDLEWARE = [
