@@ -75,10 +75,15 @@ class JobViewSet(BaseJobViewSet):
     - queryset: All Job objects
     """
 
-    queryset = job_models.Job.objects.all()
     serializer_class = job_serializers.JobSerializer
     search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
     ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
+
+    def get_queryset(self):
+        """
+        Return only jobs posted by the authenticated user.
+        """
+        return job_models.Job.objects.filter(admin=self.request.user)
 
 
 @extend_schema(
