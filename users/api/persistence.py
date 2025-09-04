@@ -1,6 +1,7 @@
 from datetime import timedelta
 from typing import Any, Dict
 
+from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -115,19 +116,28 @@ class UserPersistence:
             raise PermissionDenied(response_messages.ACCOUNT_LOCKED_MESSAGE)
 
     @staticmethod
+    @transaction.atomic
     def generate_tokens(user: user_models.User) -> Dict[str, Any]:
         """
-        Generate JWT tokens for a user.
+        Generate JWT tokens for a user and embed token_version.
+        Also increments token_version to invalidate older tokens.
         """
+
+        user.token_version += 1
+        user.save(update_fields=["token_version"])
+
         refresh_ins = RefreshToken.for_user(user)
 
-        refresh_ins["is_admin"] = user.is_admin
+        refresh_ins["token_version"] = user.token_version
+        refresh_ins["status"] = user.status
 
         access_token = str(refresh_ins.access_token)  # type: ignore[attr-defined]
 
         token_response_ins = custom_types.TokenResponse(
             id=user.pk,
             name=user.name,
+            isJobSeeker=user.is_job_seeker,
+            isEmployer=user.is_employer,
             access=access_token,
             refresh=str(refresh_ins),
         )
