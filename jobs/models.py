@@ -29,6 +29,7 @@ class Job(common_models.BaseModel):
     salary_min = models.DecimalField(max_digits=10, decimal_places=2)  # type: ignore
     salary_max = models.DecimalField(max_digits=10, decimal_places=2)  # type: ignore
     required_skills = models.TextField(null=True, blank=True)  # type: ignore
+    required_experience = models.CharField(max_length=255)  # type: ignore
     expires_at = models.DateTimeField(null=True, blank=True)  # type: ignore
 
     def is_expired(self):
