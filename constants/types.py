@@ -9,5 +9,7 @@ class TokenResponse:
 
     id: int
     name: str
+    isEmployer: bool
+    isJobSeeker: bool
     access: str
     refresh: str
