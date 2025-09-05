@@ -12,7 +12,10 @@ class TestLogViewsets:
     def setup(self):
         self.client = APIClient()
         self.user = user_factories.UserFactory.create(
-            is_verified=True, lockout_until=None, status="active"
+            is_verified=True,
+            lockout_until=None,
+            status="active",
+            is_admin=True,
         )
         self.client.force_authenticate(user=self.user)
         self.routes = {
