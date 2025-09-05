@@ -11,5 +11,6 @@ class TokenResponse:
     name: str
     isEmployer: bool
     isJobSeeker: bool
+    isAdmin: bool
     access: str
     refresh: str

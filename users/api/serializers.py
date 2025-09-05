@@ -277,6 +277,7 @@ class TokenResponseSerializer(serializers.Serializer):
     name = serializers.CharField()
     isEmployer = serializers.CharField()
     isJobSeeker = serializers.CharField()
+    isAdmin = serializers.CharField()
     access = serializers.CharField()
     refresh = serializers.CharField()
 

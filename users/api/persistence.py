@@ -138,6 +138,7 @@ class UserPersistence:
             name=user.name,
             isJobSeeker=user.is_job_seeker,
             isEmployer=user.is_employer,
+            isAdmin=user.is_admin,
             access=access_token,
             refresh=str(refresh_ins),
         )
