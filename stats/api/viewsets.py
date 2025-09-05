@@ -5,6 +5,7 @@ from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+import common.permissions as common_permissions
 import jobs.models as job_models
 import users.models as user_models
 
@@ -13,6 +14,8 @@ class DashboardStatsAPIView(APIView):
     """
     API endpoint that provides statistical data for the admin dashboard.
     """
+
+    permission_classes = [common_permissions.IsAdminReadOnly]
 
     @extend_schema(
         tags=["Dashboard"],
