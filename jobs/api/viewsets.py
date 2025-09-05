@@ -6,6 +6,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 import jobs.api.serializers as job_serializers
 import jobs.models as job_models
+import jobs.permissions as job_permissions
 
 
 class BaseJobViewSet(viewsets.ModelViewSet):
@@ -78,12 +79,29 @@ class JobViewSet(BaseJobViewSet):
     serializer_class = job_serializers.JobSerializer
     search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
     ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
+    permission_classes = [job_permissions.IsAdminOrEmployerOrReadOnly]
 
     def get_queryset(self):
         """
-        Return only jobs posted by the authenticated user.
+        Return a filtered queryset of jobs based on the role of the authenticated user.
+
+        - Admin: Can view all jobs.
+        - Employer: Can view only the jobs they have posted.
+        - Job Seeker: Can view all jobs (read-only access is enforced by permissions).
+
+        Note:
+            The actual create/update/delete restrictions are enforced by
+            `IsAdminOrEmployerOrReadOnly` permissions, not here.
         """
-        return job_models.Job.objects.filter(admin=self.request.user)
+        user = self.request.user
+
+        if user.is_admin:
+            return job_models.Job.objects.all()
+
+        if user.is_employer:
+            return job_models.Job.objects.filter(admin=user)
+
+        return job_models.Job.objects.all()
 
 
 @extend_schema(
