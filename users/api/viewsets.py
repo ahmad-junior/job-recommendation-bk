@@ -97,6 +97,7 @@ class AuthUserLoginView(APIView):
             "name": validated_data.get("name"),
             "isEmployer": validated_data.get("isEmployer", False),
             "isJobSeeker": validated_data.get("isJobSeeker", False),
+            "isAdmin": validated_data.get("isAdmin", False),
         }
 
         response = Response(response_data, status=status.HTTP_200_OK)
@@ -302,6 +303,7 @@ class UserDetailsView(APIView):
             "name": user.name,
             "isEmployer": user.is_employer,
             "isJobSeeker": user.is_job_seeker,
+            "isAdmin": user.is_admin,
         }
 
         return Response(user_data, status=status.HTTP_200_OK)
@@ -324,12 +326,7 @@ class UserDetailsView(APIView):
 class UserViewSet(viewsets.ModelViewSet):
     """
     Admin ViewSet for managing users.
-
-    Allowed Methods:
-    - GET, POST, PUT
     """
-
-    http_method_names = ["get", "post", "put"]
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
@@ -340,7 +337,7 @@ class UserViewSet(viewsets.ModelViewSet):
     ordering_fields = ["created_at"]
 
     def get_queryset(self):
-        return user_models.User.objects.filter(is_staff=False, is_superuser=False)
+        return user_models.User.objects.all()
 
 
 @extend_schema(
