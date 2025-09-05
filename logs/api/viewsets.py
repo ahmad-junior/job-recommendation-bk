@@ -3,6 +3,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import filters, generics, permissions
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+import common.permissions as common_permissions
 import logs.api.filters as log_filters
 import logs.api.persistence as log_persistence
 import logs.models as log_models
@@ -33,6 +34,7 @@ class RequestLogListAPIView(generics.ListAPIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = RequestLogSerializer
+    permission_classes = [common_permissions.IsAdminReadOnly]
 
     queryset = log_models.RequestLog.objects.all().select_related("user")
     serializer_class = RequestLogSerializer
