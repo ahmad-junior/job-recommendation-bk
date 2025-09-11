@@ -289,6 +289,13 @@ class UserBriefSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+
+    password = serializers.CharField(write_only=True, required=True)
+    username = serializers.CharField(write_only=True, required=False)
+    is_admin = serializers.BooleanField(write_only=True, required=False, default=False)
+    is_employer = serializers.BooleanField(write_only=True, required=False, default=False)
+    is_job_seeker = serializers.BooleanField(write_only=True, required=False, default=False)
+
     class Meta:
         model = user_models.User
         fields = [
@@ -303,14 +310,37 @@ class UserSerializer(serializers.ModelSerializer):
             "profile_picture",
             "is_job_seeker",
             "is_employer",
+            "is_admin",
             "about",
             "current_job_title",
             "country",
             "city",
             "current_salary",
             "expected_salary",
+            "password",
+            "username",
         ]
         read_only_fields = ["id"]
+
+    def validate(self, attrs):
+        roles = [attrs.get("is_admin"), attrs.get("is_employer"), attrs.get("is_job_seeker")]
+        if sum(bool(r) for r in roles) != 1:
+            raise serializers.ValidationError("Exactly one role must be selected.")
+        return attrs
+
+    def create(self, validated_data):
+        password = validated_data.pop("password", None)
+        username = validated_data.pop("username", None)
+
+        if not username and "email" in validated_data:
+            username = validated_data["email"].split("@")[0]
+        validated_data["username"] = username
+
+        user = user_models.User(**validated_data)
+        if password:
+            user.set_password(password)
+        user.save()
+        return user
 
 
 class SkillSerializer(serializers.ModelSerializer):
