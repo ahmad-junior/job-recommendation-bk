@@ -18,12 +18,15 @@ class DashboardStatsAPIView(APIView):
     permission_classes = [common_permissions.IsAdminReadOnly]
 
     @extend_schema(
-        tags=["Dashboard"],
-        summary="Get Dashboard Statistics",
+        tags=["Dashboard Stats"],
+        summary="Get Dashboard Admin Statistics",
         description="""
         This endpoint returns aggregated statistics for the admin dashboard,
         including both **card-level stats** (totals as of today) and **graph stats**
         (trend data across the last 21 days).
+
+        params:
+            days: (int) Number of days.
 
         ### Card Stats:
         - `total_users`: Total number of registered users
@@ -119,44 +122,75 @@ class DashboardStatsAPIView(APIView):
     )
     def get(self, request):
         today = now().date()
-        request_days = 15
-        start_date = today - timedelta(days=request_days)
+
+        try:
+            request_days = int(request.query_params.get("days", 7))
+        except ValueError:
+            request_days = 7
+
+        request_days = max(7, min(request_days, 90))
+
+        start_date = today - timedelta(days=request_days - 1)
+        prev_start_date = start_date - timedelta(days=request_days)
+        prev_end_date = start_date - timedelta(days=1)
+
+        print(prev_start_date, prev_end_date)
 
         total_users = user_models.User.objects.count()
-        prev_users = user_models.User.objects.filter(date_joined__lt=start_date).count()
-        users_change = total_users - prev_users
+        current_users = user_models.User.objects.filter(date_joined__date__gte=start_date).count()
+        prev_users = user_models.User.objects.filter(
+            date_joined__date__gte=prev_start_date,
+            date_joined__date__lte=prev_end_date,
+        ).count()
+        users_change = current_users - prev_users
         users_percent = (users_change / prev_users * 100) if prev_users else 0
         users_type = "up" if users_change >= 0 else "down"
 
         verified_users = user_models.User.objects.filter(is_verified=True).count()
-        prev_verified = user_models.User.objects.filter(
-            is_verified=True, date_joined__lt=start_date
+        current_verified = user_models.User.objects.filter(
+            is_verified=True, date_joined__date__gte=start_date
         ).count()
-        verified_change = verified_users - prev_verified
+        prev_verified = user_models.User.objects.filter(
+            is_verified=True,
+            date_joined__date__gte=prev_start_date,
+            date_joined__date__lte=prev_end_date,
+        ).count()
+        verified_change = current_verified - prev_verified
         verified_percent = (verified_change / prev_verified * 100) if prev_verified else 0
         verified_type = "up" if verified_change >= 0 else "down"
 
         total_jobs = job_models.Job.objects.count()
-        prev_jobs = job_models.Job.objects.filter(created_at__lt=start_date).count()
-        jobs_change = total_jobs - prev_jobs
+        current_jobs = job_models.Job.objects.filter(created_at__date__gte=start_date).count()
+        prev_jobs = job_models.Job.objects.filter(
+            created_at__date__gte=prev_start_date, created_at__date__lte=prev_end_date
+        ).count()
+        jobs_change = current_jobs - prev_jobs
         jobs_percent = (jobs_change / prev_jobs * 100) if prev_jobs else 0
         jobs_type = "up" if jobs_change >= 0 else "down"
 
         active_jobs = job_models.Job.objects.filter(is_active=True).count()
-        prev_active_jobs = job_models.Job.objects.filter(
-            is_active=True, created_at__lt=start_date
+        current_active_jobs = job_models.Job.objects.filter(
+            is_active=True, created_at__date__gte=start_date
         ).count()
-        active_jobs_change = active_jobs - prev_active_jobs
+        prev_active_jobs = job_models.Job.objects.filter(
+            is_active=True,
+            created_at__date__gte=prev_start_date,
+            created_at__date__lte=prev_end_date,
+        ).count()
+        active_jobs_change = current_active_jobs - prev_active_jobs
         active_jobs_percent = (
             (active_jobs_change / prev_active_jobs * 100) if prev_active_jobs else 0
         )
         active_jobs_type = "up" if active_jobs_change >= 0 else "down"
 
         total_applications = job_models.JobApplication.objects.count()
-        prev_applications = job_models.JobApplication.objects.filter(
-            created_at__lt=start_date
+        current_applications = job_models.JobApplication.objects.filter(
+            created_at__date__gte=start_date
         ).count()
-        applications_change = total_applications - prev_applications
+        prev_applications = job_models.JobApplication.objects.filter(
+            created_at__date__gte=prev_start_date, created_at__date__lte=prev_end_date
+        ).count()
+        applications_change = current_applications - prev_applications
         applications_percent = (
             (applications_change / prev_applications * 100) if prev_applications else 0
         )
@@ -196,7 +230,7 @@ class DashboardStatsAPIView(APIView):
         }
 
         stats = []
-        for i in range(request_days + 1):
+        for i in range(request_days):
             day = start_date + timedelta(days=i)
             stats.append(
                 {
