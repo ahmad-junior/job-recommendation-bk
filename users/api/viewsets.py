@@ -9,7 +9,9 @@ from rest_framework_simplejwt import views as jwt_views
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 import common.permissions as common_permissions
+import constants.notification_messages as notification_messages
 import constants.response_messages as response_messages
+import notifications.api.persistence as notification_persistence
 import users.models as user_models
 from users.api import serializers as user_serializers
 
@@ -146,6 +148,10 @@ class AuthUserLogoutView(APIView):
         response.delete_cookie(os.environ.get("ACCESS_TOKEN_COOKIE_NAME", "access_token"))
         response.delete_cookie(os.environ.get("REFRESH_TOKEN_COOKIE_NAME", "refresh_token"))
 
+        notification_persistence.NotificationPersistence.create_notification(
+            {"user": request.user.id, **notification_messages.NOTIFICATION_MESSAGES["LOGOUT"]}
+        )
+
         return response
 
 
@@ -257,6 +263,13 @@ class ChangePasswordView(APIView):
         serializer = self.serializer_class(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
+
+        notification_persistence.NotificationPersistence.create_notification(
+            {
+                "user": request.user.id,
+                **notification_messages.NOTIFICATION_MESSAGES["PASSWORD_CHANGED"],
+            }
+        )
 
         return Response(
             response_messages.PASSWORD_CHANGE_SUCCESS_MESSAGE, status=status.HTTP_200_OK
