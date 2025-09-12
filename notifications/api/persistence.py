@@ -15,5 +15,5 @@ class NotificationPersistence:
         Returns the created Notification instance.
         """
         serializer = notification_serializers.NotificationSerializer(data=data)
-        if serializer.is_valid(raise_exception=True):
-            return serializer.save()
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
