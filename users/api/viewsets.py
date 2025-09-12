@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt import views as jwt_views
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+import common.permissions as common_permissions
 import constants.response_messages as response_messages
 import users.models as user_models
 from users.api import serializers as user_serializers
@@ -129,7 +130,7 @@ class AuthUserLogoutView(APIView):
     """
 
     authentication_classes = [JWTAuthentication]
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, common_permissions.IsSelfOnly)
 
     def post(self, request) -> Response:
         """
@@ -241,6 +242,7 @@ class ChangePasswordView(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = user_serializers.ChangePasswordSerializer
+    permission_classes = [common_permissions.IsSelfOnly]
 
     def put(self, request):
         """
@@ -284,6 +286,7 @@ class UserDetailsView(APIView):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfOnly]
 
     def get(self, request):
         """
@@ -330,6 +333,7 @@ class UserViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfOrAdmin]
     serializer_class = user_serializers.UserSerializer
 
     filter_backends = [SearchFilter, OrderingFilter]
@@ -352,6 +356,7 @@ class SkillViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = user_serializers.SkillSerializer
 
     def get_queryset(self):
@@ -373,6 +378,7 @@ class EducationViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = user_serializers.EducationSerializer
 
     def get_queryset(self):
@@ -394,6 +400,7 @@ class ExperienceViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = user_serializers.ExperienceSerializer
 
     def get_queryset(self):
@@ -415,6 +422,7 @@ class LanguageViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = user_serializers.LanguageSerializer
 
     def get_queryset(self):
@@ -436,6 +444,7 @@ class ProfileViewSet(viewsets.ModelViewSet):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = user_serializers.ProfileSerializer
 
     def get_queryset(self):

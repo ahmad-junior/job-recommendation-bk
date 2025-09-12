@@ -290,11 +290,11 @@ class UserBriefSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
 
-    password = serializers.CharField(write_only=True, required=True)
+    password = serializers.CharField(write_only=True, required=False)
     username = serializers.CharField(write_only=True, required=False)
-    is_admin = serializers.BooleanField(write_only=True, required=False, default=False)
-    is_employer = serializers.BooleanField(write_only=True, required=False, default=False)
-    is_job_seeker = serializers.BooleanField(write_only=True, required=False, default=False)
+    is_admin = serializers.BooleanField(required=False, default=False)
+    is_employer = serializers.BooleanField(required=False, default=False)
+    is_job_seeker = serializers.BooleanField(required=False, default=False)
 
     class Meta:
         model = user_models.User
@@ -326,6 +326,13 @@ class UserSerializer(serializers.ModelSerializer):
         roles = [attrs.get("is_admin"), attrs.get("is_employer"), attrs.get("is_job_seeker")]
         if sum(bool(r) for r in roles) != 1:
             raise serializers.ValidationError("Exactly one role must be selected.")
+
+        if self.instance is None and not attrs.get("password"):
+            raise serializers.ValidationError({"password": "Password is required for new users."})
+
+        if self.instance is not None and "password" in attrs:
+            raise serializers.ValidationError({"password": "Password cannot be updated here."})
+
         return attrs
 
     def create(self, validated_data):

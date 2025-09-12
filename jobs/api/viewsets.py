@@ -4,9 +4,9 @@ from rest_framework import filters, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+import common.permissions as common_permissions
 import jobs.api.serializers as job_serializers
 import jobs.models as job_models
-import jobs.permissions as job_permissions
 
 
 class BaseJobViewSet(viewsets.ModelViewSet):
@@ -79,7 +79,7 @@ class JobViewSet(BaseJobViewSet):
     serializer_class = job_serializers.JobSerializer
     search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
     ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
-    permission_classes = [job_permissions.IsAdminOrEmployerOrReadOnly]
+    permission_classes = [common_permissions.IsAdminOrEmployerOrReadOnly]
 
     def get_queryset(self):
         """
@@ -142,7 +142,7 @@ class JobApplicationViewSet(BaseJobViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        if user.is_employer:
+        if user.is_employer or user.is_admin:
             job_id = self.request.query_params.get("job")
             if job_id:
                 return job_models.JobApplication.objects.filter(job_id=job_id)
@@ -185,6 +185,7 @@ class BookmarkedJobViewSet(BaseJobViewSet):
 
     http_method_names = ["get", "post", "delete"]
 
+    permission_classes = [common_permissions.IsSelfAndJobSeekerOnly]
     serializer_class = job_serializers.BookmarkedJobSerializer
     search_fields: list[str] = ["user__email", "job__title", "job__offering_company"]
     ordering_fields: list[str] = ["created_at"]
