@@ -130,8 +130,7 @@ class AuthUserLogoutView(APIView):
     """
 
     authentication_classes = [JWTAuthentication]
-    permission_classes = (permissions.IsAuthenticated,)
-    permission_classes = [common_permissions.IsSelfOnly]
+    permission_classes = (permissions.IsAuthenticated, common_permissions.IsSelfOnly)
 
     def post(self, request) -> Response:
         """
