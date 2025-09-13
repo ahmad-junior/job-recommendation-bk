@@ -31,12 +31,12 @@ NOTIFICATION_MESSAGES = {
     },
     "JOB_APPLIED": {
         "title": "Job Application Submitted",
-        "message": "You applied for the job: {job_title}.",
+        "message": "You applied for the job: {job_title} at {offering_company}.",
         "type": "action",
     },
     "JOB_APPLICATION_RECEIVED": {
         "title": "New Applicant",
-        "message": "{applicant_name} has applied to your job posting: {job_title}.",
+        "message": "{applicant_name} has applied to your job posting: {job_title} at {offering_company}.",
         "type": "action",
     },
 }
