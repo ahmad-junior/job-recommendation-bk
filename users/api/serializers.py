@@ -92,7 +92,7 @@ class UserLoginSerializer(serializers.Serializer):
         user_persistence.UserPersistence.update_user_login_time(user=user)
 
         notification_persistence.NotificationPersistence.create_notification(
-            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["LOGIN_SUCCESS"]}
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["LOGIN_SUCCESS"]}  # type: ignore[attr-defined]
         )
 
         return user_persistence.UserPersistence.generate_tokens(user)
@@ -188,7 +188,7 @@ class VerifyEmailSerializer(serializers.Serializer):
         user.save()
 
         notification_persistence.NotificationPersistence.create_notification(
-            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["EMAIL_VERIFIED"]}
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["EMAIL_VERIFIED"]}  # type: ignore[attr-defined]
         )
 
 
@@ -242,7 +242,7 @@ class ForgetPasswordSerializer(serializers.Serializer):
         user.save()
 
         notification_persistence.NotificationPersistence.create_notification(
-            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["FORGOT_PASSWORD"]}
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["FORGOT_PASSWORD"]}  # type: ignore[attr-defined]
         )
 
 
@@ -282,7 +282,7 @@ class ChangePasswordSerializer(serializers.Serializer):
         user.save()
 
         notification_persistence.NotificationPersistence.create_notification(
-            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["PASSWORD_CHANGED"]}
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["PASSWORD_CHANGED"]}  # type: ignore[attr-defined]
         )
 
 
