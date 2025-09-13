@@ -39,4 +39,29 @@ NOTIFICATION_MESSAGES = {
         "message": "{applicant_name} has applied to your job posting: {job_title} at {offering_company}.",
         "type": "action",
     },
+    "JOB_WITHDRAWN": {
+        "title": "Application Withdrawn",
+        "message": "You have withdrawn your application for {job_title} at {offering_company}.",
+        "type": "warning",
+    },
+    "JOB_APPLICATION_WITHDRAWN": {
+        "title": "Application Withdrawn by Applicant",
+        "message": "{applicant_name} has withdrawn their application for {job_title} at {offering_company}.",
+        "type": "warning",
+    },
+    "JOB_APPLICATION_VIEWED": {
+        "title": "Application Viewed",
+        "message": "Your application for {job_title} at {offering_company} has been viewed by the employer.",
+        "type": "info",
+    },
+    "JOB_APPLICATION_ACCEPTED": {
+        "title": "Application Accepted",
+        "message": "Congratulations! Your application for {job_title} at {offering_company} has been accepted.",
+        "type": "success",
+    },
+    "JOB_APPLICATION_REJECTED": {
+        "title": "Application Rejected",
+        "message": "Your application for {job_title} at {offering_company} has been rejected. Keep applying to more jobs!",
+        "type": "error",
+    },
 }
