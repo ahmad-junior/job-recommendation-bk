@@ -23,12 +23,15 @@ class NotificationSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         """
-        Custom validation logic:
-        - At least one of `user` or system-wide notification allowed.
-        - Title and message must not be empty.
+        Custom validation:
+        - On creation: title and message are required.
+        - On update: only is_read is validated.
         """
-        if not attrs.get("title"):
-            raise serializers.ValidationError({"title": "Title is required."})
-        if not attrs.get("message"):
-            raise serializers.ValidationError({"message": "Message is required."})
+        if self.instance is None:
+            if not attrs.get("title"):
+                raise serializers.ValidationError({"title": "Title is required."})
+            if not attrs.get("message"):
+                raise serializers.ValidationError({"message": "Message is required."})
+            if not attrs.get("type"):
+                raise serializers.ValidationError({"type": "Notification type is required."})
         return attrs

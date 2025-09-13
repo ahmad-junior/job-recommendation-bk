@@ -133,7 +133,21 @@ class IsSelfAndJobSeekerOnly(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return (
-            obj == request.user
+            obj.user == request.user
             and request.user.is_job_seeker
             and request.method in SAFE_AND_WRITE_METHODS
         )
+
+
+class IsSelfNotificationOnly(permissions.BasePermission):
+    """
+    Permission for Notification:
+    - Only the owner of the notification can view, update (mark read), or delete.
+    - Admins do NOT get special access.
+    """
+
+    def has_permission(self, request, view):
+        return request.user and request.user.is_authenticated
+
+    def has_object_permission(self, request, view, obj):
+        return obj.user == request.user and request.method in SAFE_AND_WRITE_METHODS
