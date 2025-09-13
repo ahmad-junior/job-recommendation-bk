@@ -8,9 +8,11 @@ from rest_framework.exceptions import PermissionDenied
 
 import common.exceptions as custom_exceptions
 import constants.choices as custom_choices
+import constants.notification_messages as notification_messages
 import constants.regex as custom_regex
 import constants.response_messages as response_messages
 import constants.utils as const_utils
+import notifications.api.persistence as notification_persistence
 import users.api.persistence as user_persistence
 import users.helpers.otp_manager as otp_manager
 import users.models as user_models
@@ -88,6 +90,10 @@ class UserLoginSerializer(serializers.Serializer):
             raise custom_exceptions.InactiveUserException()
 
         user_persistence.UserPersistence.update_user_login_time(user=user)
+
+        notification_persistence.NotificationPersistence.create_notification(
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["LOGIN_SUCCESS"]}  # type: ignore[attr-defined]
+        )
 
         return user_persistence.UserPersistence.generate_tokens(user)
 
@@ -181,6 +187,10 @@ class VerifyEmailSerializer(serializers.Serializer):
         user.is_verified = True
         user.save()
 
+        notification_persistence.NotificationPersistence.create_notification(
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["EMAIL_VERIFIED"]}  # type: ignore[attr-defined]
+        )
+
 
 class ForgetPasswordSerializer(serializers.Serializer):
     """
@@ -231,6 +241,10 @@ class ForgetPasswordSerializer(serializers.Serializer):
         user.password = make_password(password)
         user.save()
 
+        notification_persistence.NotificationPersistence.create_notification(
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["FORGOT_PASSWORD"]}  # type: ignore[attr-defined]
+        )
+
 
 class ChangePasswordSerializer(serializers.Serializer):
     """
@@ -266,6 +280,10 @@ class ChangePasswordSerializer(serializers.Serializer):
         user = cast(user_models.User, self.context["request"].user)
         user.password = make_password(self.validated_data["new_password"])
         user.save()
+
+        notification_persistence.NotificationPersistence.create_notification(
+            {"user": user.id, **notification_messages.NOTIFICATION_MESSAGES["PASSWORD_CHANGED"]}  # type: ignore[attr-defined]
+        )
 
 
 class TokenResponseSerializer(serializers.Serializer):
