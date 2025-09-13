@@ -46,7 +46,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
     """
 
     authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAuthenticated, common_permissions.IsSelfOnly]
+    permission_classes = [IsAuthenticated, common_permissions.IsSelfNotificationOnly]
 
     serializer_class = notification_serializers.NotificationSerializer
     http_method_names = ["get", "put", "patch", "delete"]
