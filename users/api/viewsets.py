@@ -354,7 +354,10 @@ class UserViewSet(viewsets.ModelViewSet):
     ordering_fields = ["created_at"]
 
     def get_queryset(self):
-        return user_models.User.objects.all()
+        user = self.request.user
+        if user.is_admin:
+            return user_models.User.objects.all()
+        return user_models.User.objects.filter(id=user.id)
 
 
 @extend_schema(
