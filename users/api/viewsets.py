@@ -1,5 +1,6 @@
 import os
 
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import permissions, status, viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -345,12 +346,12 @@ class UserViewSet(viewsets.ModelViewSet):
     """
 
     authentication_classes = [JWTAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
-    permission_classes = [common_permissions.IsSelfOrAdmin]
+    permission_classes = [permissions.IsAuthenticated, common_permissions.IsSelfOrAdmin]
     serializer_class = user_serializers.UserSerializer
 
-    filter_backends = [SearchFilter, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     search_fields = ["email", "first_name", "last_name", "contact_number"]
+    filterset_fields = ["is_admin", "is_job_seeker", "is_employer", "is_verified"]
     ordering_fields = ["created_at"]
 
     def get_queryset(self):

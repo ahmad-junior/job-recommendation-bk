@@ -79,6 +79,7 @@ class JobViewSet(BaseJobViewSet):
     serializer_class = job_serializers.JobSerializer
     search_fields: list[str] = ["title", "offering_company", "location", "job_type"]
     ordering_fields: list[str] = ["created_at", "salary_min", "salary_max", "title"]
+    filterset_fields = ["is_active"]
     permission_classes = [common_permissions.IsAdminOrEmployerOrReadOnly]
 
     def get_queryset(self):
@@ -137,6 +138,7 @@ class JobApplicationViewSet(BaseJobViewSet):
     queryset = job_models.JobApplication.objects.all()
     serializer_class = job_serializers.JobApplicationSerializer
     search_fields: list[str] = ["job__title", "applicant__id", "status"]
+    filterset_fields = ["status"]
     ordering_fields: list[str] = ["created_at", "status"]
 
     def get_queryset(self):
