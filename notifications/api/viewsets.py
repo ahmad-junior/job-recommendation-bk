@@ -52,6 +52,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "put", "patch", "delete"]
 
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
+    filterset_fields = ["is_read"]
     search_fields: list[str] = ["title", "message"]
     ordering_fields: list[str] = ["created_at", "is_read"]
     ordering = ["-created_at"]
