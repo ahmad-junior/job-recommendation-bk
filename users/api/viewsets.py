@@ -299,8 +299,7 @@ class UserDetailsView(APIView):
     """
 
     authentication_classes = [JWTAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
-    permission_classes = [common_permissions.IsSelfOnly]
+    permission_classes = [permissions.IsAuthenticated, common_permissions.IsSelfOnly]
 
     def get(self, request):
         """
@@ -313,6 +312,13 @@ class UserDetailsView(APIView):
             Response: JSON response with user details.
         """
         user = request.user
+
+        user = user_models.User.objects.filter(id=user.id).first()
+        if not user or not user.status == "active":
+            return Response(
+                {"detail": f"User account is {user.status}"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
 
         user_data = {
             "id": user.id,
@@ -350,7 +356,7 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = user_serializers.UserSerializer
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    search_fields = ["email", "first_name", "last_name", "contact_number"]
+    search_fields = ["email", "first_name", "last_name", "contact_number", "status"]
     filterset_fields = ["is_admin", "is_job_seeker", "is_employer", "is_verified"]
     ordering_fields = ["created_at"]
 
