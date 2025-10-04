@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.utils.timezone import now
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
+from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -134,8 +135,6 @@ class DashboardStatsAPIView(APIView):
         prev_start_date = start_date - timedelta(days=request_days)
         prev_end_date = start_date - timedelta(days=1)
 
-        print(prev_start_date, prev_end_date)
-
         total_users = user_models.User.objects.count()
         current_users = user_models.User.objects.filter(date_joined__date__gte=start_date).count()
         prev_users = user_models.User.objects.filter(
@@ -250,3 +249,99 @@ class DashboardStatsAPIView(APIView):
             )
 
         return Response({"card_stats": card_stats, "graph_stats": stats})
+
+
+class JobApplicationStatsAPIView(APIView):
+    """
+    API endpoint that provides application statistics grouped by status for a specific job.
+    """
+
+    permission_classes = [common_permissions.IsAdminReadOnly]
+
+    @extend_schema(
+        tags=["Dashboard Stats"],
+        summary="Get Job Application Statistics",
+        description="""
+        Returns statistics for applications of a specific job, grouped by status.
+
+        Query Params:
+        - `job_id`: (int, required) ID of the job.
+
+        ### Application Stats:
+        - `total`: Total applications for the job
+        - `viewed`: Applications marked as viewed
+        - `rejected`: Applications rejected
+        - `accepted`: Applications accepted
+        """,
+        responses={
+            200: OpenApiResponse(
+                response={
+                    "type": "object",
+                    "properties": {
+                        "applications": {
+                            "type": "object",
+                            "properties": {
+                                "total": {"type": "integer", "example": 50},
+                                "viewed": {"type": "integer", "example": 20},
+                                "rejected": {"type": "integer", "example": 15},
+                                "accepted": {"type": "integer", "example": 10},
+                            },
+                        }
+                    },
+                },
+                description="Successfully retrieved job application statistics",
+                examples=[
+                    OpenApiExample(
+                        "Sample Response",
+                        value={
+                            "applications": {
+                                "total": 50,
+                                "viewed": 20,
+                                "rejected": 15,
+                                "accepted": 10,
+                            }
+                        },
+                    )
+                ],
+            ),
+            400: OpenApiResponse(description="Bad Request - Missing or invalid job_id"),
+            401: OpenApiResponse(description="Unauthorized - Authentication required"),
+            403: OpenApiResponse(description="Forbidden - You do not have permission"),
+        },
+    )
+    def get(self, request):
+        job_id = request.query_params.get("job_id")
+
+        if not job_id:
+            return Response(
+                {"detail": "Missing required parameter: job_id"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            job = job_models.Job.objects.get(id=job_id)
+        except job_models.Job.DoesNotExist:
+            return Response(
+                {"detail": f"Job with id {job_id} not found"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        total_applications = job_models.JobApplication.objects.filter(job=job).count()
+        applied_count = job_models.JobApplication.objects.filter(job=job, status="applied").count()
+        viewed_count = job_models.JobApplication.objects.filter(job=job, status="reviewed").count()
+        rejected_count = job_models.JobApplication.objects.filter(
+            job=job, status="rejected"
+        ).count()
+        accepted_count = job_models.JobApplication.objects.filter(
+            job=job, status="accepted"
+        ).count()
+
+        application_stats = {
+            "total": total_applications,
+            "applied": applied_count,
+            "viewed": viewed_count,
+            "rejected": rejected_count,
+            "accepted": accepted_count,
+        }
+
+        return Response({"applications": application_stats})
