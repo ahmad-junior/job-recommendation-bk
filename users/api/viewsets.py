@@ -146,8 +146,14 @@ class AuthUserLogoutView(APIView):
         - Response: JSON response confirming the logout.
         """
         response = Response(response_messages.USER_LOGOUT_MESSAGE, status=status.HTTP_200_OK)
-        response.delete_cookie(os.environ.get("ACCESS_TOKEN_COOKIE_NAME", "access_token"))
-        response.delete_cookie(os.environ.get("REFRESH_TOKEN_COOKIE_NAME", "refresh_token"))
+        response.delete_cookie(
+            key=os.environ.get("ACCESS_TOKEN_COOKIE_NAME", "access_token"),
+            samesite=os.environ.get("SAME_SITE_COOKIES", "None"),
+        )
+        response.delete_cookie(
+            key=os.environ.get("REFRESH_TOKEN_COOKIE_NAME", "refresh_token"),
+            samesite=os.environ.get("SAME_SITE_COOKIES", "None"),
+        )
 
         notification_persistence.NotificationPersistence.create_notification(
             {"user": request.user.id, **notification_messages.NOTIFICATION_MESSAGES["LOGOUT"]}
