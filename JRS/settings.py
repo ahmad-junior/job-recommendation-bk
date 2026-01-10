@@ -19,6 +19,7 @@ import sentry_sdk
 from dotenv import load_dotenv
 
 import JRS.cache_config as cache_config
+import JRS.utils as self_utils
 from constants.environment_choices import EnvironmentChoices
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,7 +41,10 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", False)
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = self_utils.__get_list(
+    os.environ.get("ALLOWED_HOSTS", None),
+    default=["localhost", "127.0.0.1"],
+)
 
 # Swagger Auth
 ENVIRONMENT = os.environ.get("ENVIRONMENT", EnvironmentChoices.PRODUCTION.value)
@@ -67,6 +71,30 @@ INSTALLED_APPS = [
     "stats",
     "job_recommender",
 ]
+
+CORS_ALLOWED_ORIGINS = self_utils.__get_list(
+    os.environ.get("CORS_ALLOWED_ORIGINS", None),
+    default=[],
+)
+CORS_ALLOW_CREDENTIALS = self_utils.__get_bool(
+    os.environ.get("CORS_ALLOW_CREDENTIALS", None),
+    default=True,
+)
+
+SESSION_COOKIE_SECURE = self_utils.__get_bool(
+    os.environ.get("SESSION_COOKIE_SECURE", None),
+    default=False,
+)
+CORS_COOKIE_HTTPONLY = self_utils.__get_bool(
+    os.environ.get("CORS_COOKIE_HTTPONLY", None),
+    default=False,
+)
+CSRF_COOKIE_SECURE = self_utils.__get_bool(
+    os.environ.get("CSRF_COOKIE_SECURE", None),
+    default=False,
+)
+SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", None)
+
 
 MIDDLEWARE = [
     "JRS.middlewares.cookies.JWTAuthCookieMiddleware",
