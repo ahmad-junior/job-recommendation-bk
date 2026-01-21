@@ -1,12 +1,15 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import filters, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 import common.permissions as common_permissions
 import jobs.api.serializers as job_serializers
 import jobs.models as job_models
+import smart_engine.engine as recommender_engine
 
 
 class BaseJobViewSet(viewsets.ModelViewSet):
@@ -44,36 +47,16 @@ class BaseJobViewSet(viewsets.ModelViewSet):
 
 @extend_schema(
     tags=["Jobs"],
-    summary="Job Listings and Management",
-    description="""
-    ViewSet for creating, retrieving, updating, and deleting Job postings.
-
-    - Supports filtering, searching, and ordering.
-    - Only authenticated users may create or modify jobs.
-    - Unauthenticated users have read-only access.
-    """,
-    parameters=[
-        OpenApiParameter(
-            name="search",
-            description="Search by job title, company, location",
-            required=False,
-            type=str,
-        ),
-        OpenApiParameter(
-            name="ordering",
-            description="Order by fields like created_at, salary_min",
-            required=False,
-            type=str,
-        ),
-    ],
+    summary="Job Listings, Management & Recommendations",
 )
 class JobViewSet(BaseJobViewSet):
     """
-    ViewSet for managing job postings.
+    Unified Job ViewSet
 
-    Attributes:
-    - serializer_class: JobSerializer
-    - queryset: All Job objects
+    Supports:
+    - Job CRUD operations
+    - Search, filtering, ordering
+    - Personalized job recommendations (ML-based)
     """
 
     serializer_class = job_serializers.JobSerializer
@@ -84,15 +67,7 @@ class JobViewSet(BaseJobViewSet):
 
     def get_queryset(self):
         """
-        Return a filtered queryset of jobs based on the role of the authenticated user.
-
-        - Admin: Can view all jobs.
-        - Employer: Can view only the jobs they have posted.
-        - Job Seeker: Can view all jobs (read-only access is enforced by permissions).
-
-        Note:
-            The actual create/update/delete restrictions are enforced by
-            `IsAdminOrEmployerOrReadOnly` permissions, not here.
+        Role-based queryset filtering.
         """
         user = self.request.user
 
@@ -103,6 +78,37 @@ class JobViewSet(BaseJobViewSet):
             return job_models.Job.objects.filter(admin=user)
 
         return job_models.Job.objects.all()
+
+    # ✅ ML RECOMMENDATIONS ENDPOINT
+    @extend_schema(
+        summary="Get Personalized Job Recommendations",
+        description="""
+        Returns ML-based job recommendations using:
+        - Content-based filtering
+        - Collaborative filtering
+        """,
+        tags=["Jobs"],
+    )
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="recommendations",
+        permission_classes=[IsAuthenticated],
+    )
+    def recommendations(self, request):
+        engine = recommender_engine.RecommendationEngine()
+        jobs = engine.recommend_jobs(
+            user=request.user,
+            limit=10,
+        )
+
+        page = self.paginate_queryset(jobs)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(jobs, many=True)
+        return Response(serializer.data)
 
 
 @extend_schema(

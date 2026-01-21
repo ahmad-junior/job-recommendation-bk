@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-import jobs.models as job_models
 import users.models as user_models
 
 
@@ -54,16 +53,3 @@ class UserFeatureSerializer(serializers.ModelSerializer):
     class Meta:
         model = user_models.User
         fields = ["id", "skills", "educations", "experiences"]
-
-
-class JobFeatureSerializer(serializers.ModelSerializer):
-    """
-    Serializer for extracting structured job features.
-
-    Provides key attributes of job postings to be used in
-    content-based recommendation algorithms.
-    """
-
-    class Meta:
-        model = job_models.Job
-        fields = ["id", "title", "description", "required_skills"]

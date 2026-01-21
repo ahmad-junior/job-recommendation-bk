@@ -69,7 +69,6 @@ INSTALLED_APPS = [
     "logs",
     "notifications",
     "stats",
-    "job_recommender",
 ]
 
 CORS_ALLOWED_ORIGINS = self_utils.__get_list(

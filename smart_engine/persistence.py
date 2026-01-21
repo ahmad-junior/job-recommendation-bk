@@ -1,7 +1,7 @@
 from django.utils import timezone
 
-import job_recommender.api.serializers as job_recommender_serializers
 import jobs.models as job_models
+import smart_engine.serializers as job_recommender_serializers
 import users.models as user_models
 
 
