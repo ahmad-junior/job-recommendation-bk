@@ -81,11 +81,11 @@ class RecommendationEngine:
 
         for job in candidates:
             content = cls._content_similarity(user_features, job)
-            collaborative = collaborative_map.get(job.id, 0.0)
+            collaborative = collaborative_map.get(job.pk, 0.0)
 
             score = (0.6 * content) + (0.4 * collaborative)
 
-            if job.id in bookmarked_job_ids:
+            if job.pk in bookmarked_job_ids:
                 score *= 0.3  # avoid repetition
 
             scored.append({"job": job, "score": score})

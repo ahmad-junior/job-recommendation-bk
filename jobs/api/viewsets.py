@@ -79,7 +79,7 @@ class JobViewSet(BaseJobViewSet):
 
         return job_models.Job.objects.all()
 
-    # ✅ ML RECOMMENDATIONS ENDPOINT
+    # ML RECOMMENDATIONS ENDPOINT
     @extend_schema(
         summary="Get Personalized Job Recommendations",
         description="""
