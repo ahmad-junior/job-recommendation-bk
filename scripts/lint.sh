@@ -3,7 +3,7 @@
 set -e
 set -x
 
-FOLDERS="common constants docs Documents job_recommender jobs JRS logs notifications scripts stats users"
+FOLDERS="common constants docs Documents smart_engine jobs JRS logs notifications scripts stats users"
 
 poetry run black $FOLDERS
 poetry run ruff check $FOLDERS
