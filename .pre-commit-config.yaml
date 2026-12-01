@@ -13,12 +13,12 @@ repos:
           - id: trailing-whitespace
           - id: check-case-conflict
     - repo: https://github.com/charliermarsh/ruff-pre-commit
-      rev: v0.16.1
+      rev: v0.17.6
       hooks:
           - id: ruff
             args:
                 - --fix
     - repo: https://github.com/psf/black
-      rev: 26.5.1
+      rev: 26.10.1
       hooks:
           - id: black
